@@ -24,7 +24,9 @@ import 'package:svr_employe/roots/route_generator.dart';
 import 'package:svr_employe/services/sharedpreferences_service.dart';
 import 'package:svr_employe/utils/thems/app_theme.dart';
 import 'package:svr_employe/viewmodels/app_state_provider.dart';
+import 'package:svr_employe/viewmodels/employee_profile_controller.dart';
 import 'package:svr_employe/viewmodels/login_provider.dart';
+import 'package:svr_employe/views/dashboard/profile_screen.dart';
 import 'Constants/app_keys.dart';
 
 Future<void> main() async {
@@ -50,10 +52,10 @@ Future<void> main() async {
         ChangeNotifierProvider<LoginProvider>(
           create: (_) => LoginProvider(),
         ),
-        // ChangeNotifierProvider(
-        //   create: (_) => ProfileProvider()..fetchProfile(),
-        //   child: const ProfileScreen(),
-        // ),
+        ChangeNotifierProvider(
+          create: (_) => ProfileProvider()..fetchProfile(),
+          child: const ProfileScreen(),
+        ),
         // ChangeNotifierProvider(create: (_) => UpdateProfileController()),
         // ChangeNotifierProvider(create: (_) => ProductProvider()),
         // ChangeNotifierProvider(create: (_) => ServicesProvider()),
