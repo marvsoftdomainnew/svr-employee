@@ -1,18 +1,74 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:svr_employe/roots/app_routes.dart';
+// import 'package:svr/roots/app_routes.dart';
+// import 'package:svr/roots/route_generator.dart';
+// import 'package:svr/services/sharedpreferences_service.dart';
+// import 'package:svr/utils/thems/app_theme.dart';
+// import 'package:svr/viewmodels/add_to_cart_provider.dart';
+// import 'package:svr/viewmodels/app_state_provider.dart';
+// import 'package:svr/viewmodels/book_services_controller.dart';
+// import 'package:svr/viewmodels/booked_service_list_provider.dart' show BookedServiceListProvider;
+// import 'package:svr/viewmodels/cart_item_list_controller.dart';
+// import 'package:svr/viewmodels/login_or_signup_viewmodel.dart';
+// import 'package:svr/viewmodels/order_list_provider.dart';
+// import 'package:svr/viewmodels/place_order_controller.dart';
+// import 'package:svr/viewmodels/product_controller.dart';
+// import 'package:svr/viewmodels/remove_cart_item_provider.dart';
+// import 'package:svr/viewmodels/services_controller.dart';
+// import 'package:svr/viewmodels/update_quantity_controller.dart';
+// import 'package:svr/viewmodels/updateprofile_controller.dart';
+// import 'package:svr/viewmodels/user_profile_controller.dart';
+// import 'package:svr/views/profile/profile_screen.dart';
+import 'package:svr_employe/roots/route_generator.dart';
 import 'package:svr_employe/services/sharedpreferences_service.dart';
 import 'package:svr_employe/utils/thems/app_theme.dart';
 import 'package:svr_employe/viewmodels/app_state_provider.dart';
-
+import 'package:svr_employe/viewmodels/login_provider.dart';
+import 'Constants/app_keys.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefsService = await SharedPreferencesService.getInstance();
 
+  final onboardingComplete =
+      prefsService.getBool(AppKeys.onboardingComplete) ?? false;
+  final isLoggedIn = prefsService.getBool(AppKeys.isLoggedIn) ?? false;
 
-  runApp(MultiProvider(providers: [],
-  child: MyApp(initialRoute: AppRoutes.login,),));
+  final initialRoute =
+      onboardingComplete
+          ? (isLoggedIn ? AppRoutes.dashboard : AppRoutes.login)
+          : AppRoutes.onboarding;
+
+  final appStateProvider = await AppStateProvider.create();
+
+  runApp(
+    MultiProvider(
+      providers: [
+        Provider<SharedPreferencesService>.value(value: prefsService),
+        ChangeNotifierProvider<AppStateProvider>.value(value: appStateProvider),
+        ChangeNotifierProvider<LoginProvider>(
+          create: (_) => LoginProvider(),
+        ),
+        // ChangeNotifierProvider(
+        //   create: (_) => ProfileProvider()..fetchProfile(),
+        //   child: const ProfileScreen(),
+        // ),
+        // ChangeNotifierProvider(create: (_) => UpdateProfileController()),
+        // ChangeNotifierProvider(create: (_) => ProductProvider()),
+        // ChangeNotifierProvider(create: (_) => ServicesProvider()),
+        // ChangeNotifierProvider(create: (_) => ServicesBookingProvider()),
+        // ChangeNotifierProvider(create: (_) => AddToCartController()),
+        // ChangeNotifierProvider(create: (_) => CartItemController()),
+        // ChangeNotifierProvider(create: (_) => OrderListProvider()),
+        // ChangeNotifierProvider(create: (_) => RemoveCartItemController()),
+        // ChangeNotifierProvider(create: (_) => UpdateCartQuantityController()),
+        // ChangeNotifierProvider(create: (_) => OrderPlaceController()),
+        // ChangeNotifierProvider(create: (_) => BookedServiceListProvider()), // 👈 Required
+      ],
+      child: MyApp(initialRoute: initialRoute),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -22,13 +78,18 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<AppStateProvider>(builder: (context, appState, _) {
-      return MaterialApp(
-debugShowCheckedModeBanner: false,
-title: "svr employe",
-theme: AppTheme.lightTheme,
-      )
-    });
+    return Consumer<AppStateProvider>(
+      builder: (context, appState, _) {
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'SVR Employee',
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: appState.themeMode,
+          initialRoute: initialRoute,
+          onGenerateRoute: RouteGenerator.generateRoute,
+        );
+      },
+    );
   }
 }
-

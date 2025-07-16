@@ -3,7 +3,7 @@ class ApiConstants {
   static const String baseUrl =
       "https://hotpink-beaver-970504.hostingersite.com/api/v1";
 
-  static const String loginUrl = "$baseUrl/user/login-or-signup";
+  static const String loginUrl = "$baseUrl/employee/login";
   static const String profileUrl = "$baseUrl/user/profile";
   static const String updateprofileUrl = "$baseUrl/user/profile/edit-profile";
   static const String products = "$baseUrl/user/products";
