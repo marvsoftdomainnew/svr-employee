@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:svr_employe/repositories/service_repository.dart';
 import 'package:svr_employe/roots/app_routes.dart';
 import 'package:svr_employe/roots/route_generator.dart';
 import 'package:svr_employe/services/sharedpreferences_service.dart';
@@ -7,21 +8,15 @@ import 'package:svr_employe/utils/thems/app_theme.dart';
 import 'package:svr_employe/viewmodels/app_state_provider.dart';
 import 'package:svr_employe/viewmodels/employee_profile_controller.dart';
 import 'package:svr_employe/viewmodels/login_provider.dart';
-import 'package:svr_employe/views/dashboard/profile_screen.dart';
+import 'package:svr_employe/viewmodels/order_controller.dart';
 import 'Constants/app_keys.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefsService = await SharedPreferencesService.getInstance();
 
-  final onboardingComplete =
-      prefsService.getBool(AppKeys.onboardingComplete) ?? false;
   final isLoggedIn = prefsService.getBool(AppKeys.isLoggedIn) ?? false;
-
-  final initialRoute =
-      onboardingComplete
-          ? (isLoggedIn ? AppRoutes.dashboard : AppRoutes.login)
-          : AppRoutes.onboarding;
+  final initialRoute = isLoggedIn ? AppRoutes.dashboard : AppRoutes.login;
 
   final appStateProvider = await AppStateProvider.create();
 
@@ -30,13 +25,9 @@ Future<void> main() async {
       providers: [
         Provider<SharedPreferencesService>.value(value: prefsService),
         ChangeNotifierProvider<AppStateProvider>.value(value: appStateProvider),
-        ChangeNotifierProvider<LoginProvider>(
-          create: (_) => LoginProvider(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => ProfileProvider()..fetchProfile(),
-          child: const ProfileScreen(),
-        ),
+        ChangeNotifierProvider(create: (_) => OrderController(ServiceRepository()),),
+        ChangeNotifierProvider<LoginProvider>(create: (_) => LoginProvider(),),
+        ChangeNotifierProvider(create: (_) => ProfileProvider()..fetchProfile()),
       ],
       child: MyApp(initialRoute: initialRoute),
     ),
