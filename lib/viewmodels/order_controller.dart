@@ -1,0 +1,33 @@
+import 'package:flutter/material.dart';
+import '../models/response/service_request_response.dart';
+import '../repositories/service_repository.dart';
+
+class OrderController with ChangeNotifier {
+  final ServiceRepository _repository;
+
+  OrderController(this._repository);
+
+  bool isLoading = false;
+  String? errorMessage;
+  List<Data> orders = [];
+
+  Future<void> fetchOrders() async {
+    isLoading = true;
+    errorMessage = null;
+    notifyListeners();
+
+    try {
+      final response = await _repository.getServices();
+      if (response.status == true) {
+        orders = response.data ?? [];
+      } else {
+        errorMessage = response.message ?? 'Unknown error occurred.';
+      }
+    } catch (e) {
+      errorMessage = 'Failed to fetch orders. Please try again later.';
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+}

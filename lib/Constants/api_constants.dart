@@ -5,14 +5,6 @@ class ApiConstants {
 
   static const String loginUrl = "$baseUrl/employee/login";
   static const String profileUrl = "$baseUrl/employee/profile";
-  static const String updateprofileUrl = "$baseUrl/user/profile/edit-profile";
-  static const String products = "$baseUrl/user/products";
-  static const String servicesurl = "$baseUrl/user/services";
-  static const String bookserviceurl = "$baseUrl/user/service/book-service";
-  static const String addtocarturl = "$baseUrl/user/cart/add-to-cart";
-  static const String cartitemurl = "$baseUrl/user/cart";
-  static const String removeFromCartUrl = "$baseUrl/user/cart/remove-from-cart";
-  static const String orderurl = "$baseUrl/user/orders";
-  static const String placeOrderUrl = "$baseUrl/user/cart/place-order";
-  static const String updateCartQuantityUrl = "$baseUrl/user/cart/update-product-quantity";
+  static const String getServicesUrl = "$baseUrl/employee/services";
+
 }

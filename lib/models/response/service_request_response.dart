@@ -2,7 +2,7 @@ class ServiceRequestResponse {
   final bool? status;
   final int? statusCode;
   final String? message;
-  final List<ServiceRequest>? data;
+  final List<Data>? data;
 
   ServiceRequestResponse({
     this.status,
@@ -17,13 +17,13 @@ class ServiceRequestResponse {
       statusCode: json['statusCode'],
       message: json['message'],
       data: (json['data'] as List<dynamic>?)
-          ?.map((e) => ServiceRequest.fromJson(e))
+          ?.map((e) => Data.fromJson(e))
           .toList(),
     );
   }
 }
 
-class ServiceRequest {
+class Data {
   final String? id;
   final String? serviceId;
   final String? userId;
@@ -40,7 +40,7 @@ class ServiceRequest {
   final User? user;
   final Service? service;
 
-  ServiceRequest({
+  Data({
     this.id,
     this.serviceId,
     this.userId,
@@ -58,8 +58,8 @@ class ServiceRequest {
     this.service,
   });
 
-  factory ServiceRequest.fromJson(Map<String, dynamic> json) {
-    return ServiceRequest(
+  factory Data.fromJson(Map<String, dynamic> json) {
+    return Data(
       id: json['id'],
       serviceId: json['serviceId'],
       userId: json['userId'],

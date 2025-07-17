@@ -1,77 +1,49 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
-import 'package:svr_employe/models/request/loginorsignup_request.dart';
-import 'package:svr_employe/models/response/loginorsignup_response.dart';
-import 'package:svr_employe/repositories/login_repository.dart';
+
+import '../models/request/loginorsignup_request.dart';
+import '../models/response/loginorsignup_response.dart';
+import '../repositories/login_repository.dart';
+import '../roots/app_routes.dart';
+import '../services/sharedpreferences_service.dart';
+import '../services/network_exceptions.dart';
 import '../constants/app_keys.dart';
 
-import '../services/network_exceptions.dart';
-import '../services/sharedpreferences_service.dart';
-
-class LoginProvider extends ChangeNotifier {
+class LoginProvider with ChangeNotifier {
   final LoginRepository _authRepository = LoginRepository();
-  late SharedPreferencesService preferencesService;
 
-  bool _isLoading = false;
-  String _errorMessage = "";
-  LoginResponse? _response;
+  bool isLoading = false;
+  String? errorMessage;
+  LoginResponse? response;
 
-  bool get isLoading => _isLoading;
-  String get errorMessage => _errorMessage;
-  LoginResponse? get response => _response;
-
-  LoginProvider() {
-    _initializePreferencesService();
-  }
-
-  Future<void> _initializePreferencesService() async {
-    preferencesService = await SharedPreferencesService.getInstance();
-  }
-
-  Future<void> login(String username, String password) async {
-    _setLoading(true);
+  Future<void> login(LoginRequest request,BuildContext context) async {
+    isLoading = true;
+    errorMessage = null;
+    notifyListeners();
 
     try {
-      final request = LoginRequest(username: username, password: password);
-      _response = await _authRepository.login(request);
-      _errorMessage = "";
+      final response = await _authRepository.login(request);
 
-      debugPrint("✅ Raw status: ${_response?.status}");
-      debugPrint("✅ Raw statusCode: ${_response?.statusCode}");
-      debugPrint("✅ Raw message: ${_response?.message}");
-
-      if (_response != null &&
-          _response!.status == true &&
-          _response!.statusCode == 200) {
-        await preferencesService.setBool(AppKeys.isLoggedIn, true);
-        await preferencesService.setString(AppKeys.token, _response!.data.token);
-
-        // ✅ Save employee as JSON string (non-nullable safely)
-        final employeeJson = jsonEncode(_response!.data.employee);
-        await preferencesService.setString(AppKeys.user, employeeJson);
+      if (response.status == true) {
+        final prefsService = await SharedPreferencesService.getInstance();
+        await prefsService.setBool(AppKeys.isLoggedIn, true);
+        await prefsService.setString(AppKeys.token, response.data.token);
+        Navigator.of(context).pushReplacementNamed(AppRoutes.dashboard);
       } else {
-        _errorMessage = _response?.message.trim().isNotEmpty == true
-            ? _response!.message
-            : "Something went wrong";
+        errorMessage = response.message ?? 'Unknown error occurred.';
       }
 
-    } catch (e, stack) {
-      debugPrint("❌ Exception: $e");
-      debugPrint("📌 StackTrace: $stack");
-
+    } catch (e) {
+      errorMessage = 'Failed to login';
       if (e is DioError) {
-        _errorMessage = NetworkExceptions.getErrorMessage(e);
+        errorMessage = NetworkExceptions.getErrorMessage(e);
       } else {
-        _errorMessage = "Unexpected error: ${e.toString()}";
+        errorMessage = "Unexpected error occurred.";
       }
+    } finally {
+      isLoading = false;
+      notifyListeners();
     }
-
-    _setLoading(false);
-  }
-
-  void _setLoading(bool loading) {
-    _isLoading = loading;
-    notifyListeners();
   }
 }

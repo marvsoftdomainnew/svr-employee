@@ -4,6 +4,7 @@ import 'package:svr_employe/views/dashboard/dashboard_screen.dart';
 import '../../../constants/app_colors.dart';
 import '../../../utils/helpers/orientation_lock.dart';
 import '../../../viewmodels/login_provider.dart';
+import '../../models/request/loginorsignup_request.dart';
 
 class LoginOrSignupScreen extends StatefulWidget {
   const LoginOrSignupScreen({super.key});
@@ -103,30 +104,15 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
                     child: ElevatedButton(
                       onPressed: isLoginButtonEnabled
                           ? () async {
-                              FocusScope.of(context).unfocus();
-                              await loginProvider.login(
-                                _usernameController.text.trim(),
-                                _passwordController.text.trim(),
-                              );
+                        FocusScope.of(context).unfocus();
 
-                              if (loginProvider.errorMessage.isEmpty) {
-                                // ✅ Navigate after login
-                                Navigator.pushReplacement(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => const DashboardScreen(),
-                                  ),
-                                );
-                              } else {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(loginProvider.errorMessage),
-                                  ),
-                                );
-                              }
-                            }
+                        final loginRequest = LoginRequest(
+                          username: _usernameController.text.trim(),
+                          password: _passwordController.text.trim(),
+                        );
+                        await loginProvider.login(loginRequest,context);
+                      }
                           : null,
-
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         padding: const EdgeInsets.symmetric(vertical: 16),
@@ -139,9 +125,9 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
                       child: loginProvider.isLoading
                           ? const CircularProgressIndicator(color: Colors.white)
                           : const Text(
-                              "Login",
-                              style: TextStyle(color: AppColors.white),
-                            ),
+                        "Login",
+                        style: TextStyle(color: AppColors.white),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 30),

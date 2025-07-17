@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:svr_employe/views/auth/login_screen.dart';
+import 'package:svr_employe/views/dashboard/dashboard_screen.dart';
+import 'package:svr_employe/views/dashboard/profile_screen.dart';
 import 'app_routes.dart';
 
 class RouteGenerator {
@@ -7,6 +9,10 @@ class RouteGenerator {
     switch (settings.name) {
       case AppRoutes.login:
         return _buildPageRoute(LoginOrSignupScreen(), settings);
+      case AppRoutes.dashboard:
+        return _buildPageRoute(DashboardScreen(), settings);
+      case AppRoutes.profile:
+        return _buildPageRoute(ProfileScreen(), settings);
       default:
         return _buildPageRoute(LoginOrSignupScreen(), settings);
     }

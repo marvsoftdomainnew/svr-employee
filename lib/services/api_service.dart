@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:svr_employe/services/sharedpreferences_service.dart';
+import 'package:svr_employe/utils/logger.dart';
 import '../Constants/app_keys.dart';
 import '../constants/api_constants.dart';
 
@@ -22,29 +23,29 @@ class ApiService {
         final token = prefs.getString(AppKeys.token);
 
         // Log Request
-        print("📤 REQUEST → ${options.method} ${options.uri}");
-        print("🔸 Headers: ${options.headers}");
-        print("🔸 Data: ${options.data}");
+        appLog("📤 REQUEST → ${options.method} ${options.uri}");
+        appLog("🔸 Headers: ${options.headers}");
+        appLog("🔸 Data: ${options.data}");
 
         // Add Bearer token if available
         if (token != null && token.isNotEmpty) {
           options.headers['Authorization'] = 'Bearer $token';
-          print("🔐 Bearer Token attached   $token");
+          appLog("🔐 Bearer Token attached   $token");
         }
 
         return handler.next(options);
       },
 
       onResponse: (response, handler) {
-        print("✅ RESPONSE ← ${response.statusCode}");
-        print("📦 Response Data: ${response.data}");
+        appLog("✅ RESPONSE ← ${response.statusCode}");
+        appLog("📦 Response Data: ${response.data}");
         return handler.next(response);
       },
 
       onError: (DioError e, handler) {
-        print("❌ ERROR ← ${e.response?.statusCode} ${e.requestOptions.uri}");
-        print("🧯 Message: ${e.message}");
-        print("📦 Error Data: ${e.response?.data}");
+        appLog("❌ ERROR ← ${e.response?.statusCode} ${e.requestOptions.uri}");
+        appLog("🧯 Message: ${e.message}");
+        appLog("📦 Error Data: ${e.response?.data}");
         return handler.next(e);
       },
     ),
