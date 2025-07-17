@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:svr_employe/Constants/app_colors.dart';
 
 class CompletedScreen extends StatelessWidget {
   const CompletedScreen({super.key});
@@ -25,22 +26,19 @@ class CompletedScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
        appBar: AppBar(
-        title: const Text("Completed Orders"),
-        backgroundColor: Colors.teal,
+        title: const Text("Completed Orders",style: TextStyle(fontWeight: FontWeight.bold)),
+        backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         automaticallyImplyLeading: false,
-
         elevation: 4,
-        centerTitle: true,
       ),
       body: SafeArea(
         child: ListView.builder(
-          padding: const EdgeInsets.fromLTRB(16,60,16,16),
+          padding: const EdgeInsets.fromLTRB(16,16,16,16),
           itemCount: completedOrders.length,
           itemBuilder: (context, index) {
             final order = completedOrders[index];
             return Card(
-              color: Colors.green[50],
               elevation: 2,
               margin: const EdgeInsets.only(bottom: 16),
               shape: RoundedRectangleBorder(

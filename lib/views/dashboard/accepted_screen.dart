@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:svr_employe/Constants/app_colors.dart';
 
 class AcceptedScreen extends StatelessWidget {
   const AcceptedScreen({super.key});
@@ -14,13 +15,11 @@ class AcceptedScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Accepted Orders"),
-        backgroundColor: Colors.teal,
+        title: const Text("Accepted Orders",style: TextStyle(fontWeight: FontWeight.bold)),
+        backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         automaticallyImplyLeading: false,
-
         elevation: 4,
-        centerTitle: true,
       ),
       body: SafeArea(
         child: ListView.builder(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:svr_employe/Constants/app_colors.dart';
 import 'package:svr_employe/views/dashboard/profile_screen.dart';
 import 'package:svr_employe/views/dashboard/rejected_screen.dart';
 import 'accepted_screen.dart';
@@ -9,10 +10,10 @@ class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
 
   @override
-  State<DashboardScreen> createState() => _VendorDashboardState();
+  State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _VendorDashboardState extends State<DashboardScreen> {
+class _DashboardScreenState extends State<DashboardScreen> {
   int _selectedIndex = 2;
 
   final List<Widget> _screens = const [
@@ -23,65 +24,84 @@ class _VendorDashboardState extends State<DashboardScreen> {
     ProfileScreen(),
   ];
 
-  final List<IconData> _icons = [
-    Icons.check_circle_outline,
-    Icons.cancel_outlined,
-    Icons.receipt_long_outlined,
-    Icons.done_all,
-    Icons.person_outline,
+  final List<_NavItem> _navItems = const [
+    _NavItem(icon: Icons.check_circle_outline, label: 'Accepted'),
+    _NavItem(icon: Icons.cancel_outlined, label: 'Rejected'),
+    _NavItem(icon: Icons.receipt_long_outlined, label: 'Orders'),
+    _NavItem(icon: Icons.done_all, label: 'Completed'),
+    _NavItem(icon: Icons.person_outline, label: 'Profile'),
   ];
 
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: _screens[_selectedIndex],
       bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12),
-          child: Container(
-            height: 60,
-            decoration: BoxDecoration(
-              color: Colors.pink[50],
-              borderRadius: BorderRadius.circular(35),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black12,
-                  blurRadius: 2,
-                  offset: Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: List.generate(_icons.length, (index) {
-                bool isSelected = index == _selectedIndex;
-                return GestureDetector(
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          height: height*0.06,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(60),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black12,
+                blurRadius: 8,
+                offset: Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: List.generate(_navItems.length, (index) {
+              final isSelected = index == _selectedIndex;
+              final item = _navItems[index];
+
+              return Expanded(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(2000),
                   onTap: () {
                     setState(() {
                       _selectedIndex = index;
                     });
                   },
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: isSelected
-                        ? const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.black,
-                    )
-                        : null,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 0),
+                    curve: Curves.easeInOut,
+                    width: isSelected ? 40 : 36, // smaller size
+                    height: isSelected ? 40 : 36,
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? AppColors.primary
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(200),
+                    ),
                     child: Icon(
-                      _icons[index],
-                      color: isSelected ? Colors.white : Colors.black,
-                      size: 24,
+                      item.icon,
+                      color: isSelected
+                          ? AppColors.white
+                          : Colors.grey[600],
+                      size: isSelected ? 24 : 20,
                     ),
                   ),
-                );
-              }),
-            ),
+                ),
+              );
+            }),
           ),
         ),
       ),
     );
   }
+}
+
+class _NavItem {
+  final IconData icon;
+  final String label;
+
+  const _NavItem({required this.icon, required this.label});
 }
