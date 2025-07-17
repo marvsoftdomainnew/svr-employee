@@ -174,6 +174,7 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
     required IconData icon,
     bool obscureText = false,
     Widget? suffix,
+    void Function()? onTap,
     void Function(String)? onChanged,
   }) {
     return Container(

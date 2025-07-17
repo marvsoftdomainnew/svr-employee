@@ -11,7 +11,7 @@ class AppTheme {
     colorScheme: ColorScheme.light(
       primary: AppColors.primary,
       secondary: AppColors.accent,
-      surface: AppColors.lightBackground,
+      background: AppColors.lightBackground,
       error: AppColors.errorRed,
     ),
     textTheme: TextTheme(
@@ -30,7 +30,7 @@ class AppTheme {
     colorScheme: ColorScheme.dark(
       primary: AppColors.primary,
       secondary: AppColors.accent,
-      surface: AppColors.darkBackground,
+      background: AppColors.darkBackground,
       error: AppColors.errorRed,
     ),
     textTheme: TextTheme(

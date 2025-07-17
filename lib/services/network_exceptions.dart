@@ -1,17 +1,17 @@
 import 'package:dio/dio.dart';
 
 class NetworkExceptions {
-  static String getErrorMessage(DioException error) {
+  static String getErrorMessage(DioError error) {
     switch (error.type) {
-      case DioExceptionType.connectionTimeout:
+      case DioErrorType.connectionTimeout:
         return "Connection Timeout";
-      case DioExceptionType.sendTimeout:
+      case DioErrorType.sendTimeout:
         return "Send Timeout";
-      case DioExceptionType.receiveTimeout:
+      case DioErrorType.receiveTimeout:
         return "Receive Timeout";
-      case DioExceptionType.badResponse:
+      case DioErrorType.badResponse:
         return "Received invalid status: ${error.response?.statusCode}";
-      case DioExceptionType.cancel:
+      case DioErrorType.cancel:
         return "Request Cancelled";
       default:
         return "Unexpected error occurred";

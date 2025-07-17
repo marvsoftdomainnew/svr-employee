@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:svr_employe/Constants/app_colors.dart';
 
 class OrdersScreen extends StatelessWidget {
   const OrdersScreen({super.key});
@@ -56,8 +57,8 @@ class OrdersScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Orders"),
-        backgroundColor: Colors.teal,
+        title: const Text("Orders",style: TextStyle(fontWeight: FontWeight.bold)),
+        backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         automaticallyImplyLeading: false,
         elevation: 4,

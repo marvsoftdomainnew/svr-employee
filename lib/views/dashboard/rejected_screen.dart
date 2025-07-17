@@ -26,11 +26,10 @@ class RejectedScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
        appBar: AppBar(
-        title: const Text("Accepted Orders"),
+        title: const Text("Rejected Orders", style: TextStyle(fontWeight: FontWeight.bold)),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         automaticallyImplyLeading: false,
-
         elevation: 4,
         centerTitle: true,
       ),

@@ -60,7 +60,7 @@ class LoginProvider extends ChangeNotifier {
       debugPrint("❌ Exception: $e");
       debugPrint("📌 StackTrace: $stack");
 
-      if (e is DioException) {
+      if (e is DioError) {
         _errorMessage = NetworkExceptions.getErrorMessage(e);
       } else {
         _errorMessage = "Unexpected error: ${e.toString()}";

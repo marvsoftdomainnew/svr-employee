@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:svr_employe/Constants/app_colors.dart';
 
 class CompletedScreen extends StatelessWidget {
   const CompletedScreen({super.key});
@@ -25,8 +26,8 @@ class CompletedScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
        appBar: AppBar(
-        title: const Text("Completed Orders"),
-        backgroundColor: Colors.teal,
+        title: const Text("Completed Orders",style: TextStyle(fontWeight: FontWeight.bold)),
+        backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         automaticallyImplyLeading: false,
 
