@@ -27,7 +27,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   final List<_NavItem> _navItems = const [
     _NavItem(icon: Icons.check_circle_outline, label: 'Accepted'),
     _NavItem(icon: Icons.cancel_outlined, label: 'Rejected'),
-    _NavItem(icon: Icons.receipt_long_outlined, label: 'Orders'),
+    _NavItem(icon: Icons.receipt_long_outlined, label: 'Services'),
     _NavItem(icon: Icons.done_all, label: 'Completed'),
     _NavItem(icon: Icons.person_outline, label: 'Profile'),
   ];
