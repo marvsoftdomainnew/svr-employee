@@ -30,18 +30,15 @@ class CompletedScreen extends StatelessWidget {
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         automaticallyImplyLeading: false,
-
         elevation: 4,
-        centerTitle: true,
       ),
       body: SafeArea(
         child: ListView.builder(
-          padding: const EdgeInsets.fromLTRB(16,60,16,16),
+          padding: const EdgeInsets.fromLTRB(16,16,16,16),
           itemCount: completedOrders.length,
           itemBuilder: (context, index) {
             final order = completedOrders[index];
             return Card(
-              color: Colors.green[50],
               elevation: 2,
               margin: const EdgeInsets.only(bottom: 16),
               shape: RoundedRectangleBorder(

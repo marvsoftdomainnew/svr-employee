@@ -31,16 +31,14 @@ class RejectedScreen extends StatelessWidget {
         foregroundColor: Colors.white,
         automaticallyImplyLeading: false,
         elevation: 4,
-        centerTitle: true,
       ),
       body: SafeArea(
         child: ListView.builder(
-          padding: const EdgeInsets.fromLTRB(16,60,16,16),
+          padding: const EdgeInsets.fromLTRB(16,16,16,16),
           itemCount: rejectedOrders.length,
           itemBuilder: (context, index) {
             final order = rejectedOrders[index];
             return Card(
-              color: Colors.red[50],
               elevation: 2,
               margin: const EdgeInsets.only(bottom: 16),
               shape: RoundedRectangleBorder(

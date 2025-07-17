@@ -19,9 +19,7 @@ class AcceptedScreen extends StatelessWidget {
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         automaticallyImplyLeading: false,
-
         elevation: 4,
-        centerTitle: true,
       ),
       body: SafeArea(
         child: ListView.builder(

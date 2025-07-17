@@ -35,6 +35,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -43,7 +44,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 6),
           padding: const EdgeInsets.symmetric(horizontal: 10),
-          height: 60,
+          height: height*0.06,
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(60),
