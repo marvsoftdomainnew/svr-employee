@@ -159,6 +159,7 @@ class ProfileScreen extends StatelessWidget {
         foregroundColor: AppColors.white,
         centerTitle: true,
         elevation: 0,
+        automaticallyImplyLeading: false,
       ),
       body: provider.isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -196,26 +197,26 @@ class ProfileScreen extends StatelessWidget {
                                       Text(profile.designation.name,
                                           style: const TextStyle(color: Colors.grey)),
                                       const SizedBox(height: 4),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 8, vertical: 4),
-                                        decoration: BoxDecoration(
-                                          color: profile.status == "active"
-                                              ? Colors.green[100]
-                                              : Colors.red[100],
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: Text(
-                                          profile.status.toUpperCase(),
-                                          style: TextStyle(
-                                            color: profile.status == "active"
-                                                ? Colors.green
-                                                : Colors.red,
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 12,
-                                          ),
-                                        ),
-                                      )
+                                      // Container(
+                                      //   padding: const EdgeInsets.symmetric(
+                                      //       horizontal: 8, vertical: 4),
+                                      //   decoration: BoxDecoration(
+                                      //     color: profile.status == "active"
+                                      //         ? Colors.green[100]
+                                      //         : Colors.red[100],
+                                      //     borderRadius: BorderRadius.circular(8),
+                                      //   ),
+                                      //   child: Text(
+                                      //     profile.status.toUpperCase(),
+                                      //     style: TextStyle(
+                                      //       color: profile.status == "active"
+                                      //           ? Colors.green
+                                      //           : Colors.red,
+                                      //       fontWeight: FontWeight.bold,
+                                      //       fontSize: 12,
+                                      //     ),
+                                      //   ),
+                                      // )
                                     ],
                                   ),
                                 ),
@@ -230,7 +231,7 @@ class ProfileScreen extends StatelessWidget {
                         _buildInfoTile("Gender", profile.gender),
                         _buildInfoTile("Email", profile.email),
                         _buildInfoTile("Mobile", profile.mobile),
-                        _buildInfoTile("Alternate Mobile", profile.alternateMobile),
+                        // _buildInfoTile("Alternate Mobile", profile.alternateMobile),
                         _buildInfoTile("Address", "${profile.address} - ${profile.pincode}"),
 
                         const SizedBox(height: 20),
@@ -244,7 +245,7 @@ class ProfileScreen extends StatelessWidget {
                             backgroundColor: Colors.redAccent,
                             foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12)),
+                                borderRadius: BorderRadius.circular(24)),
                             minimumSize: const Size(double.infinity, 50),
                           ),
                         )

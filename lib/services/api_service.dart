@@ -41,7 +41,7 @@ class ApiService {
         return handler.next(response);
       },
 
-      onError: (DioError e, handler) {
+      onError: (DioException e, handler) {
         print("❌ ERROR ← ${e.response?.statusCode} ${e.requestOptions.uri}");
         print("🧯 Message: ${e.message}");
         print("📦 Error Data: ${e.response?.data}");

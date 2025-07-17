@@ -26,7 +26,7 @@ class ProfileProvider with ChangeNotifier {
     try {
       final response = await _repo.getProfile();
 
-      if (response.status == true && response.data != null) {
+      if (response.status == true) {
         _profile = response.data;
       } else {
         _errorMessage = response.message ?? 'Failed to load profile';

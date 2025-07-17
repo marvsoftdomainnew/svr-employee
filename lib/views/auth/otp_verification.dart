@@ -8,8 +8,7 @@ import '../../services/sharedpreferences_service.dart';
 import '../../utils/helpers/orientation_lock.dart';
 
 class OtpVerification extends StatefulWidget {
-  const OtpVerification({Key? key, required String phoneNumber})
-    : super(key: key);
+  const OtpVerification({super.key, required String phoneNumber});
 
   @override
   State<OtpVerification> createState() => _OtpVerificationScreenState();
