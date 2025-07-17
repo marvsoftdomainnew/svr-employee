@@ -10,10 +10,10 @@ class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
 
   @override
-  State<DashboardScreen> createState() => _VendorDashboardState();
+  State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _VendorDashboardState extends State<DashboardScreen> {
+class _DashboardScreenState extends State<DashboardScreen> {
   int _selectedIndex = 2;
 
   final List<Widget> _screens = const [
@@ -41,12 +41,12 @@ class _VendorDashboardState extends State<DashboardScreen> {
       body: _screens[_selectedIndex],
       bottomNavigationBar: SafeArea(
         child: Container(
-          margin: const EdgeInsets.symmetric(vertical: 10),
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          height: 70,
+          margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          height: 60,
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(30),
+            borderRadius: BorderRadius.circular(60),
             boxShadow: [
               BoxShadow(
                 color: Colors.black12,
@@ -62,34 +62,30 @@ class _VendorDashboardState extends State<DashboardScreen> {
               final item = _navItems[index];
 
               return Expanded(
-                child: GestureDetector(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(2000),
                   onTap: () {
                     setState(() {
                       _selectedIndex = index;
                     });
                   },
                   child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
+                    duration: const Duration(milliseconds: 0),
                     curve: Curves.easeInOut,
-                    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          item.icon,
-                          color: isSelected ? AppColors.primary: Colors.grey[700],
-                          size: isSelected ? 24: 20,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          item.label,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: isSelected ? AppColors.primary : Colors.grey[700],
-                            fontWeight: isSelected ? FontWeight.w500 : FontWeight.w400,
-                          ),
-                        ),
-                      ],
+                    width: isSelected ? 40 : 36, // smaller size
+                    height: isSelected ? 40 : 36,
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? AppColors.primary
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(200),
+                    ),
+                    child: Icon(
+                      item.icon,
+                      color: isSelected
+                          ? AppColors.white
+                          : Colors.grey[600],
+                      size: isSelected ? 24 : 20,
                     ),
                   ),
                 ),
