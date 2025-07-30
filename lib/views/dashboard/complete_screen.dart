@@ -18,11 +18,12 @@ class _CompletedScreenState extends State<CompletedScreen> {
     Future.microtask(() =>
         Provider.of<OrderController>(context, listen: false).fetchOrders());
   }
-  String _formatDate(String? rawDate) {
+
+  String _formatDateTime(String? rawDate) {
     if (rawDate == null) return '';
     try {
       final date = DateTime.parse(rawDate);
-      return DateFormat('MMMM d, yyyy').format(date);
+      return DateFormat('MMM d, yyyy  h:mm a').format(date);
     } catch (e) {
       return rawDate;
     }
@@ -39,8 +40,8 @@ class _CompletedScreenState extends State<CompletedScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text("Completed", style: TextStyle(fontWeight: FontWeight.bold)),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.lightPrimary,
+        foregroundColor: AppColors.black,
         automaticallyImplyLeading: false,
         elevation: 4,
       ),
@@ -51,52 +52,56 @@ class _CompletedScreenState extends State<CompletedScreen> {
           : completedOrders.isEmpty
           ? const Center(child: Text("No completed orders found."))
           : ListView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+        padding: const EdgeInsets.all(16),
         itemCount: completedOrders.length,
         itemBuilder: (context, index) {
           final order = completedOrders[index];
-          return Card(
-            elevation: 2,
-            margin: const EdgeInsets.only(bottom: 16),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: ListTile(
-              contentPadding: const EdgeInsets.all(16),
-              leading: const Icon(Icons.verified, color: Colors.green, size: 32),
-              title: Text(
-                order.user?.name ?? 'Unknown',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+          return Container(
+              margin: const EdgeInsets.only(bottom: 16),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withOpacity(0.05),
+                border: Border.all(
+                  color: AppColors.primary.withOpacity(0.3),
+                ),
+                borderRadius: BorderRadius.circular(12),
               ),
-              subtitle: Column(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Text(
+                    order.service?.name ?? "No Service Name",
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
                   const SizedBox(height: 4),
+                  Text(
+                    order.service?.description ?? "No description",
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.black54),
+                  ),
+                  const SizedBox(height: 8),
                   Row(
                     children: [
-                      const Icon(Icons.calendar_today, size: 14, color: Colors.grey),
-                      const SizedBox(width: 4),
                       Text(
-                        _formatDate(order.createdAt),
+                        'Status: ${order.status ?? "N/A"}',
+                        style: const TextStyle(color: Colors.green),
+                      ),
+                      const Spacer(),
+                      Text(
+                        _formatDateTime(order.createdAt),
                         style: const TextStyle(color: Colors.grey),
                       ),
                     ],
                   ),
                 ],
               ),
-              trailing: Text(
-                '₹${order.service?.rate ?? '0'}',
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.teal,
-                  fontSize: 16,
-                ),
-              ),
-            ),
-          );
+            );
         },
       ),
     );
   }
-
 }
