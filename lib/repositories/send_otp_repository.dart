@@ -1,8 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:svr_employe/Constants/api_constants.dart';
-import 'package:svr_employe/models/response/profile_response.dart';
 import 'package:svr_employe/models/response/send_otp_response.dart';
-import 'package:svr_employe/models/response/service_request_response.dart';
 import 'package:svr_employe/services/api_service.dart';
 
 class SendOtpRepository {
