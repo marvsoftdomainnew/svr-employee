@@ -17,7 +17,7 @@ class LoginProvider with ChangeNotifier {
   String? errorMessage;
   LoginResponse? response;
 
-  Future<void> login(LoginRequest request,BuildContext context) async {
+  Future<void> login(LoginRequest request, BuildContext context) async {
     isLoading = true;
     errorMessage = null;
     notifyListeners();
@@ -31,9 +31,11 @@ class LoginProvider with ChangeNotifier {
         await prefsService.setString(AppKeys.token, response.data.token);
         Navigator.of(context).pushReplacementNamed(AppRoutes.dashboard);
       } else {
-        errorMessage = response.message ?? 'Unknown error occurred.';
+        errorMessage = response.message;
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(errorMessage!)));
       }
-
     } catch (e) {
       errorMessage = 'Failed to login';
       if (e is DioError) {
@@ -41,6 +43,10 @@ class LoginProvider with ChangeNotifier {
       } else {
         errorMessage = "Unexpected error occurred.";
       }
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(errorMessage!)));
     } finally {
       isLoading = false;
       notifyListeners();
