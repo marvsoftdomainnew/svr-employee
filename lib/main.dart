@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:svr_employe/repositories/service_repository.dart';
 import 'package:svr_employe/roots/app_routes.dart';
 import 'package:svr_employe/roots/route_generator.dart';
 import 'package:svr_employe/services/sharedpreferences_service.dart';
@@ -9,6 +8,8 @@ import 'package:svr_employe/viewmodels/app_state_provider.dart';
 import 'package:svr_employe/viewmodels/employee_profile_controller.dart';
 import 'package:svr_employe/viewmodels/login_provider.dart';
 import 'package:svr_employe/viewmodels/order_controller.dart';
+import 'package:svr_employe/viewmodels/send_otp_controller.dart';
+import 'package:svr_employe/viewmodels/verify_otp_controller.dart';
 import 'Constants/app_keys.dart';
 
 Future<void> main() async {
@@ -25,7 +26,9 @@ Future<void> main() async {
       providers: [
         Provider<SharedPreferencesService>.value(value: prefsService),
         ChangeNotifierProvider<AppStateProvider>.value(value: appStateProvider),
-        ChangeNotifierProvider(create: (_) => OrderController(ServiceRepository()),),
+        ChangeNotifierProvider(create: (_) => OrderController(),),
+        ChangeNotifierProvider(create: (_) => SendOtpController()),
+        ChangeNotifierProvider(create: (_) => VerifyOtpController()),
         ChangeNotifierProvider<LoginProvider>(create: (_) => LoginProvider(),),
         ChangeNotifierProvider(create: (_) => ProfileProvider()..fetchProfile()),
       ],

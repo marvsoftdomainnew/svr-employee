@@ -3,9 +3,7 @@ import '../models/response/service_request_response.dart';
 import '../repositories/service_repository.dart';
 
 class OrderController with ChangeNotifier {
-  final ServiceRepository _repository;
-
-  OrderController(this._repository);
+  final ServiceRepository _repository= ServiceRepository();
 
   bool isLoading = false;
   String? errorMessage;
@@ -30,4 +28,5 @@ class OrderController with ChangeNotifier {
       notifyListeners();
     }
   }
+
 }

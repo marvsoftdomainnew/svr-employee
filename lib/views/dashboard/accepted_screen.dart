@@ -1,110 +1,118 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:svr_employe/Constants/app_colors.dart';
+import '../../models/response/service_request_response.dart';
+import '../../viewmodels/order_controller.dart';
+import '../../viewmodels/verify_otp_controller.dart';
+import '../service_detail_screen.dart';
 
-class AcceptedScreen extends StatelessWidget {
+class AcceptedScreen extends StatefulWidget {
   const AcceptedScreen({super.key});
 
-  // Dummy accepted orders list
-  final List<Map<String, String>> acceptedOrders = const [
-    {'name': 'Anita Sharma', 'date': 'July 14, 2025', 'amount': '₹1,250'},
-    {'name': 'Ravi Patel', 'date': 'July 13, 2025', 'amount': '₹960'},
-    {'name': 'Priya Singh', 'date': 'July 12, 2025', 'amount': '₹1,100'},
-  ];
+  @override
+  State<AcceptedScreen> createState() => _AcceptedScreenState();
+}
+
+class _AcceptedScreenState extends State<AcceptedScreen> {
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() =>
+        Provider.of<OrderController>(context, listen: false).fetchOrders());
+  }
+
+  String _formatDateTime(String? rawDate) {
+    if (rawDate == null) return '';
+    try {
+      final date = DateTime.parse(rawDate);
+      return DateFormat('MMM d, yyyy  h:mm a').format(date);
+    } catch (e) {
+      return rawDate;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final orderController = Provider.of<OrderController>(context);
+
+    final verifiedOrders = orderController.orders
+        .where((order) => order.status?.toLowerCase() == 'verified')
+        .toList();
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Accepted Orders",style: TextStyle(fontWeight: FontWeight.bold)),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
+        title: const Text("Accepted", style: TextStyle(fontWeight: FontWeight.bold)),
+        backgroundColor: AppColors.lightPrimary,
+        foregroundColor: AppColors.black,
         automaticallyImplyLeading: false,
         elevation: 4,
       ),
-      body: SafeArea(
-        child: ListView.builder(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
-          itemCount: acceptedOrders.length,
-          itemBuilder: (context, index) {
-            final order = acceptedOrders[index];
-            return Card(
-              elevation: 2,
-              margin: const EdgeInsets.only(bottom: 16),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      order['name']!,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.calendar_today,
-                          size: 16,
-                          color: Colors.grey,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          order['date']!,
-                          style: const TextStyle(color: Colors.grey),
-                        ),
-                        const Spacer(),
-                        Text(
-                          order['amount']!,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: Colors.teal,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        OutlinedButton.icon(
-                          onPressed: () {
-                            // TODO: Move back to rejected
-                          },
-                          icon: const Icon(Icons.cancel, color: Colors.red),
-                          label: const Text(
-                            "Reject",
-                            style: TextStyle(color: Colors.red),
-                          ),
-                          style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: Colors.red),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        ElevatedButton.icon(
-                          onPressed: () {
-                            // TODO: Mark as completed
-                          },
-                          icon: const Icon(Icons.check),
-                          label: const Text("Complete"),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.green,
-                            foregroundColor: Colors.white,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+      body: orderController.isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : orderController.errorMessage != null
+          ? Center(child: Text(orderController.errorMessage!))
+          : verifiedOrders.isEmpty
+          ? const Center(child: Text("No accepted services found."))
+          : ListView.builder(
+        padding: const EdgeInsets.all(16),
+        itemCount: verifiedOrders.length,
+        itemBuilder: (context, index) {
+          final order = verifiedOrders[index];
+          return GestureDetector(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => ServiceDetailScreen(order: order),
                 ),
+              );
+            },
+            child: Container(
+              margin: const EdgeInsets.only(bottom: 16),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withOpacity(0.05),
+                border: Border.all(
+                    color: AppColors.primary.withOpacity(0.3)),
+                borderRadius: BorderRadius.circular(12),
               ),
-            );
-          },
-        ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    order.service?.name ?? "No Service Name",
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    order.service?.description ?? "No description",
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.black54),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Text(
+                        'Status: ${order.status ?? "N/A"}',
+                        style: const TextStyle(color: Colors.green),
+                      ),
+                      const Spacer(),
+                      Text(
+                        _formatDateTime(order.createdAt),
+                        style: const TextStyle(color: Colors.grey),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }

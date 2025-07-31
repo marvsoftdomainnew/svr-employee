@@ -43,9 +43,7 @@ class ProfileProvider with ChangeNotifier {
 
   Future<void> logout(BuildContext context) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(AppKeys.token);
-    await prefs.remove(AppKeys.isLoggedIn);
-    await prefs.remove(AppKeys.user);
+    await prefs.clear();
     Navigator.pushNamedAndRemoveUntil(
       context,
       AppRoutes.login,
