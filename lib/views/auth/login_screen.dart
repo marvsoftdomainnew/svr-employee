@@ -1,6 +1,6 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:svr_employe/views/dashboard/dashboard_screen.dart';
 import '../../../constants/app_colors.dart';
 import '../../../utils/helpers/orientation_lock.dart';
 import '../../../viewmodels/login_provider.dart';
@@ -34,163 +34,202 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
 
     return OrientationLock(
       child: Scaffold(
-        backgroundColor: AppColors.white,
-        body: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    "Welcome 👋",
-                    style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    "Login to your account",
-                    style: TextStyle(fontSize: 16, color: Colors.grey),
-                  ),
-                  const SizedBox(height: 32),
-                  // Username Field
-                  _buildInputField(
-                    label: "Username",
-                    hint: "Enter username",
-                    controller: _usernameController,
-                    icon: Icons.person_outline,
-                    onChanged: (_) => _updateLoginButtonState(),
-                  ),
-                  const SizedBox(height: 20),
-                  // Password Field
-                  _buildInputField(
-                    label: "Password",
-                    hint: "Enter password",
-                    controller: _passwordController,
-                    icon: Icons.lock_outline,
-                    obscureText: !isPasswordVisible,
-                    suffix: IconButton(
-                      icon: Icon(
-                        isPasswordVisible
-                            ? Icons.visibility_off
-                            : Icons.visibility,
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          isPasswordVisible = !isPasswordVisible;
-                        });
-                      },
-                    ),
-                    onChanged: (_) => _updateLoginButtonState(),
-                  ),
-                  const SizedBox(height: 10),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: () {},
-                      child: const Text(
-                        "Forgot Password?",
-                        style: TextStyle(color: AppColors.primary),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 30),
-                  // Login Button
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: isLoginButtonEnabled
-                          ? () async {
-                        FocusScope.of(context).unfocus();
-
-                        final loginRequest = LoginRequest(
-                          username: _usernameController.text.trim(),
-                          password: _passwordController.text.trim(),
-                        );
-                        await loginProvider.login(loginRequest,context);
-                      }
-                          : null,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        elevation: 4,
-                        textStyle: const TextStyle(fontSize: 16),
-                      ),
-                      child: loginProvider.isLoading
-                          ? const CircularProgressIndicator(color: Colors.white)
-                          : const Text(
-                        "Login",
-                        style: TextStyle(color: AppColors.white),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 30),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: const [
-                      Text("Don't have an account? "),
-                      Text(
-                        "Contact Admin",
-                        style: TextStyle(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+        body: Stack(
+          children: [
+            // Gradient background
+            Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFF4A90E2), Color(0xFF0D47A1)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
               ),
             ),
-          ),
+
+            // Glassmorphic card
+            Center(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                  child: Container(
+                    width: MediaQuery.of(context).size.width * 0.9,
+                    padding: const EdgeInsets.all(28),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.3),
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Logo / Icon
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white.withOpacity(0.2),
+                          ),
+                          child: const Icon(
+                            Icons.lock,
+                            size: 50,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+
+                        const Text(
+                          "Welcome Back",
+                          style: TextStyle(
+                            fontSize: 26,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          "Login to continue",
+                          style: TextStyle(color: Colors.white70, fontSize: 16),
+                        ),
+                        const SizedBox(height: 30),
+
+                        // Username field
+                        _buildInputField(
+                          hint: "Username",
+                          controller: _usernameController,
+                          icon: Icons.person_outline,
+                          onChanged: (_) => _updateLoginButtonState(),
+                        ),
+                        const SizedBox(height: 20),
+
+                        // Password field
+                        _buildInputField(
+                          hint: "Password",
+                          controller: _passwordController,
+                          icon: Icons.lock_outline,
+                          obscureText: !isPasswordVisible,
+                          suffix: IconButton(
+                            icon: Icon(
+                              isPasswordVisible
+                                  ? Icons.visibility_off
+                                  : Icons.visibility,
+                              color: Colors.white70,
+                            ),
+                            onPressed: () {
+                              setState(() {
+                                isPasswordVisible = !isPasswordVisible;
+                              });
+                            },
+                          ),
+                          onChanged: (_) => _updateLoginButtonState(),
+                        ),
+                        const SizedBox(height: 30),
+
+                        // Gradient Button
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            onPressed: isLoginButtonEnabled
+                                ? () async {
+                                    FocusScope.of(context).unfocus();
+
+                                    final loginRequest = LoginRequest(
+                                      username: _usernameController.text.trim(),
+                                      password: _passwordController.text.trim(),
+                                    );
+                                    await loginProvider.login(
+                                      loginRequest,
+                                      context,
+                                    );
+                                  }
+                                : null,
+                            style:
+                                ElevatedButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 16,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                  backgroundColor: Colors.transparent,
+                                  shadowColor: Colors.transparent,
+                                ).copyWith(
+                                  backgroundColor:
+                                      MaterialStateProperty.resolveWith((
+                                        states,
+                                      ) {
+                                        if (states.contains(
+                                          MaterialState.disabled,
+                                        )) {
+                                          return Colors.white24;
+                                        }
+                                        return null;
+                                      }),
+                                  elevation: MaterialStateProperty.all(0),
+                                ),
+                            child: Ink(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: loginProvider.isLoading
+                                  ? const CircularProgressIndicator(
+                                      color: AppColors.primary,
+                                    )
+                                  : const Text(
+                                      "Login",
+                                      style: TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.black,
+                                      ),
+                                    ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
   Widget _buildInputField({
-    required String label,
     required String hint,
     required TextEditingController controller,
     required IconData icon,
     bool obscureText = false,
     Widget? suffix,
-    void Function()? onTap,
     void Function(String)? onChanged,
   }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.shade200,
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: TextField(
-        controller: controller,
-        obscureText: obscureText,
-        onChanged: onChanged,
-        decoration: InputDecoration(
-          hintText: hint,
-          labelText: label,
-          prefixIcon: Icon(icon),
-          suffixIcon: suffix,
-          border: const OutlineInputBorder(
-            borderRadius: BorderRadius.all(Radius.circular(12)),
-          ),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 14,
-          ),
+    return TextField(
+      controller: controller,
+      obscureText: obscureText,
+      onChanged: onChanged,
+      cursorColor: AppColors.white,
+      style: const TextStyle(color: Colors.white),
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: TextStyle(color: Colors.white.withOpacity(0.7)),
+        prefixIcon: Icon(icon, color: Colors.white70),
+        suffixIcon: suffix,
+        filled: true,
+        fillColor: Colors.white.withOpacity(0.1),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(color: Colors.white.withOpacity(0.4)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: Colors.white, width: 1.5),
         ),
       ),
     );

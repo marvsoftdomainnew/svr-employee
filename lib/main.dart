@@ -17,7 +17,7 @@ Future<void> main() async {
   final prefsService = await SharedPreferencesService.getInstance();
 
   final isLoggedIn = prefsService.getBool(AppKeys.isLoggedIn) ?? false;
-  final initialRoute = isLoggedIn ? AppRoutes.dashboard : AppRoutes.login;
+  final initialRoute = isLoggedIn ? AppRoutes.dashboard : AppRoutes.chooserole;
 
   final appStateProvider = await AppStateProvider.create();
 

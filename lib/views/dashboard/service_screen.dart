@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:svr_employe/views/dashboard/profile_screen.dart';
 import '../../Constants/app_colors.dart';
 import '../../viewmodels/order_controller.dart';
+import '../../widgets/product_service_card.dart';
+import '../product_sevice_detail_screen.dart';
 import '../service_detail_screen.dart';
 
 class ServiceScreen extends StatefulWidget {
@@ -17,8 +18,9 @@ class _ServiceScreenState extends State<ServiceScreen> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() =>
-        Provider.of<OrderController>(context, listen: false).fetchOrders());
+    Future.microtask(
+      () => Provider.of<OrderController>(context, listen: false).fetchOrders(),
+    );
   }
 
   String _formatDateTime(String? rawDate) {
@@ -35,9 +37,16 @@ class _ServiceScreenState extends State<ServiceScreen> {
   Widget build(BuildContext context) {
     final orderController = Provider.of<OrderController>(context);
 
+    final screenHeight = MediaQuery.of(context).size.height;
+    final screenWidth = MediaQuery.of(context).size.width;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Services", style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text(
+          "Services",
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        centerTitle: true,
         backgroundColor: AppColors.lightPrimary,
         foregroundColor: AppColors.black,
         automaticallyImplyLeading: false,
@@ -61,64 +70,182 @@ class _ServiceScreenState extends State<ServiceScreen> {
             return const Center(child: Text("No services available."));
           }
 
-          return ListView.builder(
-            padding: const EdgeInsets.all(16),
-            itemCount: processingOrders.length,
-            itemBuilder: (context, index) {
-              final order = processingOrders[index];
-              return GestureDetector(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => ServiceDetailScreen(order: order),
-                    ),
-                  );
-                },
-                child: Container(
-                  margin: const EdgeInsets.only(bottom: 16),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withOpacity(0.05),
-                    border: Border.all(color: AppColors.primary.withOpacity(0.3)),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        order.service?.name ?? "No Service Name",
-                        style: const TextStyle(
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // 🔹 Warranty Cards Section
+              SizedBox(
+                height: screenHeight * 0.28, // Responsive height
+                width: screenWidth,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      child: Text(
+                        "Product Services",
+                        style: TextStyle(
+                          fontSize: 20,
                           fontWeight: FontWeight.bold,
-                          fontSize: 16,
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        order.service?.description ?? "No description",
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.black54),
+                    ),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        // padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Row(
+                          children: [
+                            WarrantyCard(
+                              productName: "iPhone 15 Pro",
+                              productPrice: 129999.0,
+                              warrantyStartDate: "10 Jan 2024",
+                              lastServiceDate: "20 Aug 2024",
+                              remainingServices: 2,
+                              buttonText: "See Details",
+                              onClaim: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => ProductServiceDetailScreen(
+                                      productName: "iPhone 15 Pro",
+                                      productPrice: 129999.0,
+                                      warrantyStartDate: "10 Jan 2024",
+                                      lastServiceDate: "20 Aug 2024",
+                                      remainingServices: 2,
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                            const SizedBox(width: 12),
+                            WarrantyCard(
+                              productName: "MacBook Air M3",
+                              productPrice: 99999.0,
+                              warrantyStartDate: "05 Feb 2024",
+                              lastServiceDate: "15 Aug 2024",
+                              remainingServices: 1,
+                              buttonText: "See Details",
+                              onClaim: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => ProductServiceDetailScreen(
+                                      productName: "MacBook Air M3",
+                                      productPrice: 99999.0,
+                                      warrantyStartDate: "05 Feb 2024",
+                                      lastServiceDate: "15 Aug 2024",
+                                      remainingServices: 1,
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
+                        ),
                       ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          Text(
-                            'Status: ${order.status ?? "N/A"}',
-                            style: const TextStyle(color: Colors.green),
-                          ),
-                          const Spacer(),
-                          Text(
-                            _formatDateTime(order.createdAt),
-                            style: const TextStyle(color: Colors.grey),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              );
-            },
+              ),
+
+              const Divider(height: 1, thickness: 1),
+
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      child: Text(
+                        "Active Services",
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: ListView.builder(
+                        padding: const EdgeInsets.all(16),
+                        itemCount: processingOrders.length,
+                        itemBuilder: (context, index) {
+                          final order = processingOrders[index];
+                          return GestureDetector(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      ServiceDetailScreen(order: order),
+                                ),
+                              );
+                            },
+                            child: Container(
+                              margin: const EdgeInsets.only(bottom: 16),
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: AppColors.primary.withOpacity(0.05),
+                                border: Border.all(
+                                  color: AppColors.primary.withOpacity(0.3),
+                                ),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    order.service?.name ?? "No Service Name",
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    order.service?.description ??
+                                        "No description",
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Colors.black54,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Row(
+                                    children: [
+                                      Text(
+                                        'Status: ${order.status ?? "N/A"}',
+                                        style: const TextStyle(
+                                          color: Colors.green,
+                                        ),
+                                      ),
+                                      const Spacer(),
+                                      Text(
+                                        _formatDateTime(order.createdAt),
+                                        style: const TextStyle(
+                                          color: Colors.grey,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           );
         },
       ),
