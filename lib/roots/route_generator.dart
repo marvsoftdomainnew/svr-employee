@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:svr_employe/views/auth/choose_role_screen.dart';
 import 'package:svr_employe/views/auth/login_screen.dart';
 import 'package:svr_employe/views/dashboard/dashboard_screen.dart';
 import 'package:svr_employe/views/dashboard/profile_screen.dart';
-import '../views/auth/delivery_partener_login_screen.dart';
 import 'app_routes.dart';
 
 class RouteGenerator {
@@ -11,14 +9,16 @@ class RouteGenerator {
     switch (settings.name) {
       case AppRoutes.login:
         return _buildPageRoute(LoginOrSignupScreen(), settings);
-      case AppRoutes.deliverylogin:
-        return _buildPageRoute(DeliveryPartenerLoginScreen(), settings);
+      // case AppRoutes.deliverylogin:
+      //   return _buildPageRoute(DeliveryPartenerLoginScreen(), settings);
       case AppRoutes.dashboard:
-        return _buildPageRoute(DashboardScreen(), settings);
+        final role = settings.arguments as String? ?? "service_engineer";
+        return _buildPageRoute(DashboardScreen(role: role), settings);
+
       case AppRoutes.profile:
         return _buildPageRoute(ProfileScreen(), settings);
-      case AppRoutes.chooserole:
-        return _buildPageRoute(ChooseRoleScreen(), settings);
+      // case AppRoutes.chooserole:
+      //   return _buildPageRoute(ChooseRoleScreen(), settings);
       default:
         return _buildPageRoute(LoginOrSignupScreen(), settings);
     }

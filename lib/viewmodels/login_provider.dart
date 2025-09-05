@@ -1,13 +1,8 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:dio/dio.dart';
-
 import '../models/request/loginorsignup_request.dart';
 import '../models/response/loginorsignup_response.dart';
 import '../repositories/login_repository.dart';
-import '../roots/app_routes.dart';
 import '../services/sharedpreferences_service.dart';
-import '../services/network_exceptions.dart';
 import '../constants/app_keys.dart';
 
 class LoginProvider with ChangeNotifier {
@@ -17,7 +12,7 @@ class LoginProvider with ChangeNotifier {
   String? errorMessage;
   LoginResponse? response;
 
-  Future<void> login(LoginRequest request, BuildContext context) async {
+  Future<bool> login(LoginRequest request) async {
     isLoading = true;
     errorMessage = null;
     notifyListeners();
@@ -29,24 +24,16 @@ class LoginProvider with ChangeNotifier {
         final prefsService = await SharedPreferencesService.getInstance();
         await prefsService.setBool(AppKeys.isLoggedIn, true);
         await prefsService.setString(AppKeys.token, response.data.token);
-        Navigator.of(context).pushReplacementNamed(AppRoutes.dashboard);
+        // await prefsService.setString(AppKeys.role, role);
+
+        return true; // ✅ ab success return karenge
       } else {
         errorMessage = response.message;
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(errorMessage!)));
+        return false;
       }
     } catch (e) {
       errorMessage = 'Failed to login';
-      if (e is DioError) {
-        errorMessage = NetworkExceptions.getErrorMessage(e);
-      } else {
-        errorMessage = "Unexpected error occurred.";
-      }
-
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(errorMessage!)));
+      return false;
     } finally {
       isLoading = false;
       notifyListeners();

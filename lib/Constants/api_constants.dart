@@ -8,5 +8,7 @@ class ApiConstants {
   static const String getServicesUrl = "$baseUrl/employee/services";
   static String sendOtpUrl(String userId) => "$baseUrl/employee/service/booking/send-otp/$userId";
   static String verifyOtpUrl(String id) => "$baseUrl/employee/service/verify-booking/$id";
+  static const String getAssignedDeliveriesUrl = "$baseUrl/employee/delivery";
+  static const String deliveryPickupUrl = "$baseUrl/employee/delivery/pickup";
 
 }

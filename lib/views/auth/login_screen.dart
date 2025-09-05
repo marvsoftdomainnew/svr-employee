@@ -4,7 +4,11 @@ import 'package:provider/provider.dart';
 import '../../../constants/app_colors.dart';
 import '../../../utils/helpers/orientation_lock.dart';
 import '../../../viewmodels/login_provider.dart';
+import '../../Constants/app_keys.dart';
 import '../../models/request/loginorsignup_request.dart';
+import '../../roots/app_routes.dart';
+import '../../services/sharedpreferences_service.dart';
+import '../../viewmodels/employee_profile_controller.dart';
 
 class LoginOrSignupScreen extends StatefulWidget {
   const LoginOrSignupScreen({super.key});
@@ -141,10 +145,66 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
                                       username: _usernameController.text.trim(),
                                       password: _passwordController.text.trim(),
                                     );
-                                    await loginProvider.login(
-                                      loginRequest,
-                                      context,
-                                    );
+
+                                    try {
+                                      // 1️⃣ Login
+                                      final success = await loginProvider.login(
+                                        loginRequest,
+                                      );
+
+                                      if (!success) {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              loginProvider.errorMessage ??
+                                                  "Login failed",
+                                            ),
+                                          ),
+                                        );
+                                        return;
+                                      }
+
+                                      // 2️⃣ Profile fetch
+                                      final profileProvider =
+                                          Provider.of<ProfileProvider>(
+                                            context,
+                                            listen: false,
+                                          );
+                                      await profileProvider.fetchProfile();
+
+                                      final role =
+                                          profileProvider
+                                              .profile
+                                              ?.designation
+                                              .name ??
+                                          "employee";
+                                      final prefsService =
+                                          await SharedPreferencesService.getInstance();
+                                      await prefsService.setString(
+                                        AppKeys.role,
+                                        role,
+                                      );
+
+                                      // 3️⃣ Navigate to Dashboard with role
+                                      Navigator.pushReplacementNamed(
+                                        context,
+                                        AppRoutes.dashboard,
+                                        arguments: role,
+                                      );
+                                      print('Role sent to dashboard: ${role}');
+                                    } catch (e) {
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        const SnackBar(
+                                          content: Text(
+                                            "Unexpected error occurred",
+                                          ),
+                                        ),
+                                      );
+                                    }
                                   }
                                 : null,
                             style:
@@ -176,8 +236,10 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
                                 borderRadius: BorderRadius.circular(16),
                               ),
                               child: loginProvider.isLoading
-                                  ? const CircularProgressIndicator(
-                                      color: AppColors.primary,
+                                  ? const Center(
+                                      child: CircularProgressIndicator(
+                                        color: AppColors.primary,
+                                      ),
                                     )
                                   : const Text(
                                       "Login",

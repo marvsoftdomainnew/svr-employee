@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../Constants/app_colors.dart';
+import '../../viewmodels/assigned_delivery_controller.dart';
+import '../dashboard/profile_screen.dart';
 import 'delivery_partner_orderdetail_screen.dart';
 
 class DeliveryPartnerHomeScreen extends StatefulWidget {
@@ -13,136 +17,169 @@ class DeliveryPartnerHomeScreen extends StatefulWidget {
 class _DeliveryPartnerHomeScreenState extends State<DeliveryPartnerHomeScreen> {
   String selectedTab = "pending"; // default selected
 
-  // Dummy data
-  final List<Map<String, dynamic>> orders = [
-    {"id": 1001, "customer": "Rahul Sharma", "location": "Sector 21", "status": "pending"},
-    {"id": 1002, "customer": "Amit Verma", "location": "MG Road", "status": "picked"},
-    {"id": 1003, "customer": "Neha Gupta", "location": "Cyber City", "status": "pending"},
-    {"id": 1004, "customer": "Rohit Singh", "location": "DLF Phase 3", "status": "picked"},
-    {"id": 1005, "customer": "Suman Joshi", "location": "Palam Vihar", "status": "pending"},
-  ];
+  @override
+  void initState() {
+    super.initState();
+    // Fetch deliveries from API when screen loads
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<AssignedDeliveryController>(context, listen: false)
+          .fetchAssignedDeliveries();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    // Count orders
-    int pendingCount = orders.where((o) => o["status"] == "pending").length;
-    int pickedCount = orders.where((o) => o["status"] == "picked").length;
+    return Consumer<AssignedDeliveryController>(
+      builder: (context, controller, child) {
+        final filteredDeliveries = controller.deliveries
+            .where((d) => d.status == selectedTab)
+            .toList();
 
-    // Filter orders based on tab
-    final filteredOrders =
-        orders.where((o) => o["status"] == selectedTab).toList();
+        // Count for cards
+        final pendingCount = controller.deliveries
+            .where((d) => d.status == "pending")
+            .length;
+        final pickedCount = controller.deliveries
+            .where((d) => d.status == "picked")
+            .length;
 
-    return SafeArea(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Text(
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text(
               "Dashboard",
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                color: Colors.grey[800],
+              style:
+                  TextStyle(fontWeight: FontWeight.bold, color: AppColors.black),
+            ),
+            backgroundColor: AppColors.lightPrimary,
+            foregroundColor: Colors.white,
+            automaticallyImplyLeading: false,
+            elevation: 4,
+            actions: [
+              Container(
+                margin: const EdgeInsets.only(right: 16),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withOpacity(0.25),
+                  shape: BoxShape.circle,
+                ),
+                child: IconButton(
+                  icon: const Icon(Icons.person_outline, color: AppColors.black),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const ProfileScreen()),
+                    );
+                  },
+                ),
               ),
-            ),
+            ],
           ),
-
-          // Counts Row
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _countCard("Pending Orders", pendingCount, Colors.orange),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: _countCard("Picked Orders", pickedCount, Colors.blue),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 16),
-
-          // Tabs Row
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                _tabOption("Pending", "pending"),
-                const SizedBox(width: 12),
-                _tabOption("Picked", "picked"),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 20),
-
-          // Orders List
-          Expanded(
-            child: filteredOrders.isEmpty
-                ? const Center(
-                    child: Text("No orders available"),
-                  )
-                : ListView.builder(
-                    padding: EdgeInsets.zero,
-                    itemCount: filteredOrders.length,
-                    itemBuilder: (context, index) {
-                      final order = filteredOrders[index];
-                      final isPending = order["status"] == "pending";
-
-                      return Card(
-                        margin: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 8),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        elevation: 3,
-                        child: ListTile(
-                          leading: CircleAvatar(
-                            backgroundColor: isPending
-                                ? Colors.orange.shade100
-                                : Colors.blue.shade100,
-                            child: Icon(
-                              Icons.shopping_bag,
-                              color: isPending ? Colors.orange : Colors.blue,
+          body: SafeArea(
+            child: controller.isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : controller.errorMessage != null
+                    ? Center(child: Text(controller.errorMessage!))
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: _countCard(
+                                    "Pending Orders",
+                                    pendingCount,
+                                    Colors.orange,
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: _countCard(
+                                    "Picked Orders",
+                                    pickedCount,
+                                    Colors.blue,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          title: Text("Order #${order["id"]}"),
-                          subtitle: Text(
-                              "Customer: ${order["customer"]}\nLocation: ${order["location"]}"),
-                          trailing: Text(
-                            isPending ? "Pending" : "Picked",
-                            style: TextStyle(
-                              color: isPending ? Colors.orange : Colors.blue,
-                              fontWeight: FontWeight.bold,
+                          // const SizedBox(height: 16),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Row(
+                              children: [
+                                _tabOption("Pending", "pending"),
+                                const SizedBox(width: 12),
+                                _tabOption("Picked", "picked"),
+                              ],
                             ),
                           ),
-                          onTap: () {
-                            // Navigate to order details
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => OrderDetailsScreen(order: order),
-                              ),
-                            );
-                          },
-                        ),
-                      );
-                    },
-                  ),
+                          const SizedBox(height: 20),
+                          Expanded(
+                            child: filteredDeliveries.isEmpty
+                                ? const Center(child: Text("No orders available"))
+                                : ListView.builder(
+                                    padding: EdgeInsets.zero,
+                                    itemCount: filteredDeliveries.length,
+                                    itemBuilder: (context, index) {
+                                      final order = filteredDeliveries[index];
+                                      final isPending = order.status == "pending";
+
+                                      return Card(
+                                        margin: const EdgeInsets.symmetric(
+                                          horizontal: 16,
+                                          vertical: 8,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(14),
+                                        ),
+                                        elevation: 3,
+                                        child: ListTile(
+                                          leading: CircleAvatar(
+                                            backgroundColor: isPending
+                                                ? Colors.orange.shade100
+                                                : Colors.blue.shade100,
+                                            child: Icon(
+                                              Icons.shopping_bag,
+                                              color:
+                                                  isPending ? Colors.orange : Colors.blue,
+                                            ),
+                                          ),
+                                          title: Text("Order #${order.orderId}"),
+                                          subtitle: Text(
+                                            "Employee ID: ${order.employeeId}\nDelivery Date: ${order.deliveryDate}",
+                                          ),
+                                          trailing: Text(
+                                            isPending ? "Pending" : "Picked",
+                                            style: TextStyle(
+                                              color: isPending ? Colors.orange : Colors.blue,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          onTap: () {
+                                            Navigator.push(
+                                              context,
+                                              MaterialPageRoute(
+                                                builder: (_) =>
+                                                    OrderDetailsScreen(order: order),
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                      );
+                                    },
+                                  ),
+                          ),
+                        ],
+                      ),
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
-  // Reusable Tab Option
   Widget _tabOption(String label, String mode) {
-    final bool isSelected = selectedTab == mode;
+    final isSelected = selectedTab == mode;
     return Expanded(
       child: GestureDetector(
         onTap: () {
@@ -172,7 +209,6 @@ class _DeliveryPartnerHomeScreenState extends State<DeliveryPartnerHomeScreen> {
     );
   }
 
-  // Reusable Count Card
   Widget _countCard(String title, int count, Color color) {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -204,4 +240,3 @@ class _DeliveryPartnerHomeScreenState extends State<DeliveryPartnerHomeScreen> {
     );
   }
 }
-
