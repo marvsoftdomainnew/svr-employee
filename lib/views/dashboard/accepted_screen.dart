@@ -18,8 +18,9 @@ class _AcceptedScreenState extends State<AcceptedScreen> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() =>
-        Provider.of<OrderController>(context, listen: false).fetchOrders());
+    Future.microtask(
+      () => Provider.of<OrderController>(context, listen: false).fetchOrders(),
+    );
   }
 
   String _formatDateTime(String? rawDate) {
@@ -42,7 +43,10 @@ class _AcceptedScreenState extends State<AcceptedScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Accepted", style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text(
+          "Accepted",
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
         backgroundColor: AppColors.lightPrimary,
         foregroundColor: AppColors.black,
         automaticallyImplyLeading: false,
@@ -55,65 +59,69 @@ class _AcceptedScreenState extends State<AcceptedScreen> {
           : verifiedOrders.isEmpty
           ? const Center(child: Text("No accepted services found."))
           : ListView.builder(
-        padding: const EdgeInsets.all(16),
-        itemCount: verifiedOrders.length,
-        itemBuilder: (context, index) {
-          final order = verifiedOrders[index];
-          return GestureDetector(
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => ServiceDetailScreen(order: order),
-                ),
-              );
-            },
-            child: Container(
-              margin: const EdgeInsets.only(bottom: 16),
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.primary.withOpacity(0.05),
-                border: Border.all(
-                    color: AppColors.primary.withOpacity(0.3)),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    order.service?.name ?? "No Service Name",
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
+              itemCount: verifiedOrders.length,
+              itemBuilder: (context, index) {
+                final order = verifiedOrders[index];
+                return GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ServiceDetailScreen(
+                          order: order,
+                          // fromScreen: "AcceptedScreen",
+                        ),
+                      ),
+                    );
+                  },
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 16),
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withOpacity(0.05),
+                      border: Border.all(
+                        color: AppColors.primary.withOpacity(0.3),
+                      ),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          order.service?.name ?? "No Service Name",
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          order.service?.description ?? "No description",
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.black54),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Text(
+                              'Status: ${order.status ?? "N/A"}',
+                              style: const TextStyle(color: Colors.green),
+                            ),
+                            const Spacer(),
+                            Text(
+                              _formatDateTime(order.createdAt),
+                              style: const TextStyle(color: Colors.grey),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    order.service?.description ?? "No description",
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.black54),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Text(
-                        'Status: ${order.status ?? "N/A"}',
-                        style: const TextStyle(color: Colors.green),
-                      ),
-                      const Spacer(),
-                      Text(
-                        _formatDateTime(order.createdAt),
-                        style: const TextStyle(color: Colors.grey),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                );
+              },
             ),
-          );
-        },
-      ),
     );
   }
 }

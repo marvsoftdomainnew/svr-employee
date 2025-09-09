@@ -1,15 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../Constants/app_colors.dart';
 import '../../viewmodels/order_controller.dart';
 import '../../viewmodels/verify_otp_controller.dart';
 import '../models/response/service_request_response.dart';
+import '../viewmodels/send_otp_controller.dart';
+import '../viewmodels/spare_parts_controller.dart';
+import '../widgets/extra_works_section.dart';
+import '../widgets/spare_parts_bottom_sheet.dart';
 
-class ServiceDetailScreen extends StatelessWidget {
+class ServiceDetailScreen extends StatefulWidget {
   final Data order;
-
   const ServiceDetailScreen({super.key, required this.order});
+
+  @override
+  State<ServiceDetailScreen> createState() => _ServiceDetailScreenState();
+}
+
+class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
+  bool _showSpareParts = false;
+  bool _showExtraWork = false;
 
   String _formatDateTime(String? date) {
     if (date == null) return '';
@@ -20,9 +32,26 @@ class ServiceDetailScreen extends StatelessWidget {
     }
   }
 
-  void _showOtpDialog(BuildContext context, String id, OrderController controller, Data order) {
-    final TextEditingController otpController = TextEditingController();
+  // ✅ Toast Helper
+  void _showToast(String msg, {Color bg = Colors.black87}) {
+    Fluttertoast.showToast(
+      msg: msg,
+      toastLength: Toast.LENGTH_SHORT,
+      gravity: ToastGravity.BOTTOM,
+      backgroundColor: bg,
+      textColor: Colors.white,
+      fontSize: 16.0,
+    );
+  }
 
+  // ✅ OTP Dialog
+  void _showOtpDialog(
+    BuildContext context,
+    String id,
+    OrderController controller,
+    Data order,
+  ) {
+    final TextEditingController otpController = TextEditingController();
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -60,25 +89,32 @@ class ServiceDetailScreen extends StatelessWidget {
                 onPressed: () async {
                   final otp = otpController.text.trim();
                   if (otp.isNotEmpty) {
-                    final verifyOtpController = Provider.of<VerifyOtpController>(context, listen: false);
-                    final success = await verifyOtpController.verifyOtp(id, int.parse(otp));
+                    final verifyOtpController =
+                        Provider.of<VerifyOtpController>(
+                          context,
+                          listen: false,
+                        );
+                    final success = await verifyOtpController.verifyOtp(
+                      id,
+                      int.parse(otp),
+                    );
                     if (success) {
-                      controller.orders.removeWhere((element) => element.id == order.id);
+                      controller.orders.removeWhere(
+                        (element) => element.id == order.id,
+                      );
                       controller.notifyListeners();
                       Navigator.of(context).pop();
-                      Navigator.of(context).pop(); // Close the detail screen
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('OTP Verified')),
-                      );
+                      Navigator.of(context).pop(); // Close detail screen
+                      _showToast("OTP Verified", bg: AppColors.confirmGreen);
                     } else {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(verifyOtpController.errorMessage ?? 'Verification failed')),
+                      _showToast(
+                        verifyOtpController.errorMessage ??
+                            'Verification failed',
+                        bg: Colors.red,
                       );
                     }
                   } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Please enter OTP')),
-                    );
+                    _showToast("Please enter OTP", bg: Colors.red);
                   }
                 },
                 style: ElevatedButton.styleFrom(
@@ -94,9 +130,98 @@ class ServiceDetailScreen extends StatelessWidget {
     );
   }
 
+  // ✅ Summary Dialog
+  void _showSummaryDialog(
+    BuildContext context,
+    OrderController controller,
+    Data order,
+  ) {
+    // final spareParts = SparePartsSectionState.selectedParts;
+    final extraWorks = ExtraWorkSectionState.extraWorks;
+
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: const Text("Service Summary"),
+          content: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (_showSpareParts) ...[
+                  const Text(
+                    "Spare Parts:",
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  ),
+                  const SizedBox(height: 6),
+                  // if (spareParts.isEmpty) const Text("No spare parts selected"),
+                  // ...spareParts.map(
+                  //   (p) => Text("• ${p.name} (x${p.quantity})"),
+                  // ),
+                  const SizedBox(height: 16),
+                ],
+                if (_showExtraWork) ...[
+                  const Text(
+                    "Extra Work:",
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  ),
+                  const SizedBox(height: 6),
+                  if (extraWorks.isEmpty) const Text("No extra work added"),
+                  ...extraWorks.map((w) => Text("• $w")),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              child: const Text("Cancel"),
+              onPressed: () => Navigator.pop(ctx),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text("Proceed"),
+              onPressed: () async {
+                Navigator.pop(ctx); // close summary dialog
+
+                final sendOtpController = Provider.of<SendOtpController>(
+                  context,
+                  listen: false,
+                );
+
+                final success = await sendOtpController.sendOtp(
+                  order.userId ?? '',
+                );
+
+                if (success) {
+                  _showToast(
+                    "OTP sent successfully",
+                    bg: AppColors.confirmGreen,
+                  );
+                  _showOtpDialog(context, order.id ?? '', controller, order);
+                } else {
+                  _showToast(
+                    sendOtpController.errorMessage ??
+                        "Failed to send OTP. Try again.",
+                    bg: Colors.red,
+                  );
+                }
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final user = order.user;
+    final user = widget.order.user;
     final controller = Provider.of<OrderController>(context, listen: false);
 
     return Scaffold(
@@ -115,12 +240,15 @@ class ServiceDetailScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      order.service?.name ?? "No Service Name",
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+                      widget.order.service?.name ?? "No Service Name",
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 20,
+                      ),
                     ),
                     const SizedBox(height: 8),
 
-                    // 📝 Description Container
+                    // Description
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(12),
@@ -129,27 +257,190 @@ class ServiceDetailScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        order.description ?? "No Description",
+                        widget.order.description ?? "No Description",
                         style: const TextStyle(fontSize: 16),
                       ),
                     ),
 
                     const SizedBox(height: 24),
-                    ExpandableSparePartsSection(), // ⬅️ Custom Widget
-                    const SizedBox(height: 8),
+
+                    SwitchListTile(
+                      title: const Text(
+                        "Do you need Spare Parts?",
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      value: _showSpareParts,
+                      onChanged: (val) {
+                        setState(() {
+                          _showSpareParts = val;
+                        });
+                      },
+                    ),
+                    if (_showSpareParts) ...[
+                      SparePartsTrigger(
+                        bookingId: widget.order.id ?? '',
+                        userId: widget.order.userId ?? '',
+                      ),
+
+                      const SizedBox(height: 12),
+                      Consumer<SparePartsProvider>(
+                        builder: (context, spareProvider, _) {
+                          final selectedParts = spareProvider.spareParts
+                              .where((p) => p.name != null && p.name.isNotEmpty)
+                              .toList();
+
+                          if (selectedParts.isEmpty) {
+                            return const SizedBox(); // nothing to show
+                          }
+
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const SizedBox(height: 12),
+                              const Text(
+                                "Selected Spare Parts:",
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                              const SizedBox(height: 8),
+                              SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Row(
+                                  children: selectedParts.map((p) {
+                                    return Card(
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      elevation: 3,
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(8),
+                                        child: Column(
+                                          children: [
+                                            // Product Image
+                                            Container(
+                                              height: 100,
+                                              width: double.infinity,
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
+                                                color: Colors.grey[200],
+                                                image: p.thumbnail != null
+                                                    ? DecorationImage(
+                                                        image: NetworkImage(
+                                                          p.thumbnail!,
+                                                        ),
+                                                        fit: BoxFit.cover,
+                                                      )
+                                                    : null,
+                                              ),
+                                              child: p.thumbnail == null
+                                                  ? const Icon(
+                                                      Icons.image,
+                                                      size: 40,
+                                                      color: Colors.grey,
+                                                    )
+                                                  : null,
+                                            ),
+
+                                            Text(
+                                              p.name,
+                                              style: const TextStyle(
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                            Text(
+                                              "${p.salePrice.toStringAsFixed(2)}",
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                                color: Colors.green,
+                                              ),
+                                            ),
+                                            // Row(
+                                            //   mainAxisAlignment:
+                                            //       MainAxisAlignment.center,
+                                            //   children: [
+                                            //     IconButton(
+                                            //       icon: const Icon(
+                                            //         Icons.remove_circle_outline,
+                                            //         size: 20,
+                                            //       ),
+                                            //       onPressed: p.quantity > 1
+                                            //           ? () {
+                                            //               setState(() {
+                                            //                 p.quantity--;
+                                            //               });
+                                            //             }
+                                            //           : null,
+                                            //     ),
+                                            //     Text(
+                                            //       p.quantity.toString(),
+                                            //       style: const TextStyle(
+                                            //         fontSize: 14,
+                                            //       ),
+                                            //     ),
+                                            //     IconButton(
+                                            //       icon: const Icon(
+                                            //         Icons.add_circle_outline,
+                                            //         size: 20,
+                                            //       ),
+                                            //       onPressed: () {
+                                            //         setState(() {
+                                            //           p.quantity++;
+                                            //         });
+                                            //       },
+                                            //     ),
+                                            //   ],
+                                            // ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                    ],
+
+                    const SizedBox(height: 16),
+
+                    SwitchListTile(
+                      title: const Text(
+                        "Do you need Extra Work?",
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      value: _showExtraWork,
+                      onChanged: (val) {
+                        setState(() {
+                          _showExtraWork = val;
+                        });
+                      },
+                    ),
+                    if (_showExtraWork) const ExtraWorkSection(),
+
+                    const SizedBox(height: 24),
+
                     const Text(
                       "User Information",
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                      ),
                     ),
                     const SizedBox(height: 16),
 
-                    // 👤 User Info Container
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: AppColors.lightPrimary.withOpacity(0.3),
-                        border: Border.all(color: AppColors.primary.withOpacity(0.3)),
+                        border: Border.all(
+                          color: AppColors.primary.withOpacity(0.3),
+                        ),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Column(
@@ -160,7 +451,9 @@ class ServiceDetailScreen extends StatelessWidget {
                           Text("City: ${user?.city ?? 'N/A'}"),
                           Text("Address: ${user?.address ?? 'N/A'}"),
                           const SizedBox(height: 8),
-                          Text("Created At: ${_formatDateTime(order.createdAt)}"),
+                          Text(
+                            "Created At: ${_formatDateTime(widget.order.createdAt)}",
+                          ),
                         ],
                       ),
                     ),
@@ -169,13 +462,13 @@ class ServiceDetailScreen extends StatelessWidget {
               ),
             ),
 
-            // ✅ Bottom Complete Button
+            // ✅ Bottom Button
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               child: ElevatedButton(
                 onPressed: () {
-                  _showOtpDialog(context, order.userId ?? '', controller, order);
+                  _showSummaryDialog(context, controller, widget.order);
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
@@ -193,157 +486,4 @@ class ServiceDetailScreen extends StatelessWidget {
       ),
     );
   }
-
-}
-class ExpandableSparePartsSection extends StatefulWidget {
-  const ExpandableSparePartsSection({super.key});
-
-  @override
-  State<ExpandableSparePartsSection> createState() => _ExpandableSparePartsSectionState();
-}
-
-class _ExpandableSparePartsSectionState extends State<ExpandableSparePartsSection> {
-  bool _expanded = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        GestureDetector(
-          onTap: () {
-            setState(() {
-              _expanded = !_expanded;
-            });
-          },
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                "Spare Parts",
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-              ),
-              Icon(_expanded ? Icons.expand_less : Icons.expand_more),
-            ],
-          ),
-        ),
-        const SizedBox(height: 8),
-        AnimatedCrossFade(
-          firstChild: const SizedBox.shrink(),
-          secondChild: Container(
-            height: 250,
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey.shade300),
-              borderRadius: BorderRadius.circular(12),
-              color: Colors.grey.shade50,
-            ),
-            child: const SingleChildScrollView(
-              child: SparePartsSection(),
-            ),
-          ),
-          crossFadeState: _expanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
-          duration: const Duration(milliseconds: 300),
-        ),
-      ],
-    );
-  }
-}
-
-class SparePartsSection extends StatefulWidget {
-  const SparePartsSection({super.key});
-
-  @override
-  State<SparePartsSection> createState() => _SparePartsSectionState();
-}
-
-class _SparePartsSectionState extends State<SparePartsSection> {
-  final List<SparePart> parts = [
-    SparePart(name: "Filter", selected: false),
-    SparePart(name: "Compressor", selected: false),
-    SparePart(name: "Gas Pipe", selected: false),
-    SparePart(name: "Filter", selected: false),
-    SparePart(name: "Compressor", selected: false),
-    SparePart(name: "Gas Pipe", selected: false),
-    SparePart(name: "Filter", selected: false),
-    SparePart(name: "Compressor", selected: false),
-    SparePart(name: "Gas Pipe", selected: false),
-    SparePart(name: "Filter", selected: false),
-    SparePart(name: "Compressor", selected: false),
-    SparePart(name: "Gas Pipe", selected: false),
-    SparePart(name: "Filter", selected: false),
-    SparePart(name: "Compressor", selected: false),
-    SparePart(name: "Gas Pipe", selected: false),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: parts.map((part) {
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 0),
-          child: Row(
-            children: [
-              // Checkbox
-              Checkbox(
-                value: part.selected,
-                onChanged: (val) {
-                  setState(() {
-                    part.selected = val!;
-                  });
-                },
-              ),
-
-              // Part name
-              Expanded(
-                child: Text(
-                  part.name,
-                  style: const TextStyle(fontSize: 16),
-                ),
-              ),
-
-              // Decrease button
-              IconButton(
-                icon: const Icon(Icons.remove_circle_outline),
-                onPressed: part.quantity > 1
-                    ? () {
-                  setState(() {
-                    part.quantity--;
-                  });
-                }
-                    : null,
-              ),
-
-              // Quantity
-              Text(
-                part.quantity.toString(),
-                style: const TextStyle(fontSize: 16),
-              ),
-
-              // Increase button
-              IconButton(
-                icon: const Icon(Icons.add_circle_outline),
-                onPressed: () {
-                  setState(() {
-                    part.quantity++;
-                  });
-                },
-              ),
-            ],
-          ),
-        );
-      }).toList(),
-    );
-  }
-}
-
-class SparePart {
-  final String name;
-  bool selected;
-  int quantity;
-
-  SparePart({
-    required this.name,
-    this.selected = false,
-    this.quantity = 1,
-  });
 }

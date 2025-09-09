@@ -15,8 +15,9 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() =>
-        Provider.of<OrderController>(context, listen: false).fetchOrders());
+    Future.microtask(
+      () => Provider.of<OrderController>(context, listen: false).fetchOrders(),
+    );
   }
 
   @override
@@ -27,10 +28,18 @@ class _HomeScreenState extends State<HomeScreen> {
     final isLoading = controller.isLoading;
     final error = controller.errorMessage;
 
-    final pendingCount = allOrders.where((o) => o.status?.toLowerCase() == 'pending').length;
-    final processingCount = allOrders.where((o) => o.status?.toLowerCase() == 'processing').length;
-    final verifiedCount = allOrders.where((o) => o.status?.toLowerCase() == 'verified').length;
-    final completedCount = allOrders.where((o) => o.status?.toLowerCase() == 'completed').length;
+    final pendingCount = allOrders
+        .where((o) => o.status?.toLowerCase() == 'pending')
+        .length;
+    final processingCount = allOrders
+        .where((o) => o.status?.toLowerCase() == 'processing')
+        .length;
+    final verifiedCount = allOrders
+        .where((o) => o.status?.toLowerCase() == 'verified')
+        .length;
+    final completedCount = allOrders
+        .where((o) => o.status?.toLowerCase() == 'completed')
+        .length;
 
     return Scaffold(
       appBar: AppBar(
@@ -64,23 +73,70 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(
         child: isLoading
             ? const Center(child: CircularProgressIndicator())
-            : error != null
-            ? Center(child: Text(error!))
             : Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            children: [
-              _buildStatusCard("Pending", pendingCount, Icons.hourglass_empty, Colors.orange),
-              const SizedBox(height: 12),
-              _buildStatusCard("Processing", processingCount, Icons.sync, Colors.blue),
-              const SizedBox(height: 12),
-              _buildStatusCard("Verified", verifiedCount, Icons.verified, Colors.purple),
-              const SizedBox(height: 12),
-              _buildStatusCard("Completed", completedCount, Icons.check_circle, Colors.green),
-            ],
-          ),
-        ),
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  children: [
+                    if (error != null) ...[
+                      Text(
+                        error!,
+                        style: const TextStyle(color: Colors.red, fontSize: 16),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    _buildStatusCard(
+                      "Pending",
+                      pendingCount,
+                      Icons.hourglass_empty,
+                      Colors.orange,
+                    ),
+                    const SizedBox(height: 12),
+                    _buildStatusCard(
+                      "Processing",
+                      processingCount,
+                      Icons.sync,
+                      Colors.blue,
+                    ),
+                    const SizedBox(height: 12),
+                    _buildStatusCard(
+                      "Verified",
+                      verifiedCount,
+                      Icons.verified,
+                      Colors.purple,
+                    ),
+                    const SizedBox(height: 12),
+                    _buildStatusCard(
+                      "Completed",
+                      completedCount,
+                      Icons.check_circle,
+                      Colors.green,
+                    ),
+                  ],
+                ),
+              ),
       ),
+
+      //
+      // SafeArea(
+      //   child: isLoading
+      //       ? const Center(child: CircularProgressIndicator())
+      //       : error != null
+      //       ? Center(child: Text(error!))
+      //       : Padding(
+      //     padding: const EdgeInsets.all(16.0),
+      //     child: Column(
+      //       children: [
+      //         _buildStatusCard("Pending", pendingCount, Icons.hourglass_empty, Colors.orange),
+      //         const SizedBox(height: 12),
+      //         _buildStatusCard("Processing", processingCount, Icons.sync, Colors.blue),
+      //         const SizedBox(height: 12),
+      //         _buildStatusCard("Verified", verifiedCount, Icons.verified, Colors.purple),
+      //         const SizedBox(height: 12),
+      //         _buildStatusCard("Completed", completedCount, Icons.check_circle, Colors.green),
+      //       ],
+      //     ),
+      //   ),
+      // ),
     );
   }
 
@@ -103,12 +159,20 @@ class _HomeScreenState extends State<HomeScreen> {
           Expanded(
             child: Text(
               title,
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: color),
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
             ),
           ),
           Text(
             count.toString(),
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: color),
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
           ),
         ],
       ),

@@ -75,7 +75,7 @@ class _ServiceScreenState extends State<ServiceScreen> {
             children: [
               // 🔹 Warranty Cards Section
               SizedBox(
-                height: screenHeight * 0.28, // Responsive height
+                height: screenHeight * 0.31, // Responsive height
                 width: screenWidth,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -96,12 +96,11 @@ class _ServiceScreenState extends State<ServiceScreen> {
                     Expanded(
                       child: SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
-                        // padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: Row(
                           children: [
                             WarrantyCard(
                               productName: "iPhone 15 Pro",
-                              productPrice: 129999.0,
+                              // productPrice: 129999.0,
                               warrantyStartDate: "10 Jan 2024",
                               lastServiceDate: "20 Aug 2024",
                               remainingServices: 2,
@@ -124,7 +123,7 @@ class _ServiceScreenState extends State<ServiceScreen> {
                             const SizedBox(width: 12),
                             WarrantyCard(
                               productName: "MacBook Air M3",
-                              productPrice: 99999.0,
+                              // productPrice: 99999.0,
                               warrantyStartDate: "05 Feb 2024",
                               lastServiceDate: "15 Aug 2024",
                               remainingServices: 1,

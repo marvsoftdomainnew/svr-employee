@@ -2,19 +2,16 @@ import 'package:flutter/material.dart';
 
 class WarrantyCard extends StatelessWidget {
   final String productName;
-  final double productPrice;
   final String warrantyStartDate;
   final String lastServiceDate;
   final int remainingServices;
-
-  // 🔹 props for button
   final String buttonText;
   final VoidCallback onClaim;
 
   const WarrantyCard({
     super.key,
     required this.productName,
-    required this.productPrice,
+    // required this.productPrice,
     required this.warrantyStartDate,
     required this.lastServiceDate,
     required this.remainingServices,
@@ -65,24 +62,6 @@ class WarrantyCard extends StatelessWidget {
                         letterSpacing: 0.5,
                       ),
                       overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.yellowAccent.withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      "₹${productPrice.toStringAsFixed(2)}",
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.yellowAccent,
-                      ),
                     ),
                   ),
                 ],
@@ -177,14 +156,13 @@ class WarrantyCard extends StatelessWidget {
                       ),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 22,
-                        vertical: 12,
                       ),
                       elevation: 4,
                     ),
                     child: Text(
                       buttonText,
                       style: const TextStyle(
-                        fontSize: 15,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
