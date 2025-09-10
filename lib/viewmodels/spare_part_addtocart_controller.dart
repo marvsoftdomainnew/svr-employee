@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/response/spare_part_addtocart_response.dart';
 import '../repositories/spare_part_addtocart_repo.dart';
 
-class SparePartAddToCartProvider extends ChangeNotifier {
+class SparePartAddToCartProvider with ChangeNotifier {
   final SparePartAddToCartRepo _repo = SparePartAddToCartRepo();
 
   bool _isLoading = false;
@@ -11,31 +11,30 @@ class SparePartAddToCartProvider extends ChangeNotifier {
 
   bool get isLoading => _isLoading;
   String get message => _message;
-  AddToServiceCartResponse? get response => _response;
 
- Future<void> addToCart({
-  required String productId,
-  required String bookingId,
-  required String userId,
-}) async {
-  _isLoading = true;
-  _message = '';
-  notifyListeners();
-
-  try {
-    final result = await _repo.serviceAddToCart(
-      productId: productId,
-      bookingId: bookingId,
-      userId: userId,
-    );
-    _response = result;
-    _message = result.message;
-  } catch (e) {
-    _message = "Something went wrong: $e";
-  } finally {
-    _isLoading = false;
+  Future<bool> addToCart({
+    required String productId,
+    required String bookingId,
+    required String userId,
+  }) async {
+    _isLoading = true;
+    _message = '';
     notifyListeners();
-  }
-}
 
+    try {
+      _response = await _repo.serviceAddToCart(
+        productId: productId,
+        bookingId: bookingId,
+        userId: userId,
+      );
+      _message = _response?.message ?? "Unknown response";
+      return _response?.status ?? false;
+    } catch (e) {
+      _message = "Something went wrong: $e";
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
 }

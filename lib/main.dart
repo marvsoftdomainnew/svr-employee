@@ -42,7 +42,7 @@ final role = prefsService.getString(AppKeys.role) ?? 'employee';
         ChangeNotifierProvider(create: (_) => PickupDeliveryController()),
         ChangeNotifierProvider(create:  (_) => SparePartsProvider()),
         ChangeNotifierProvider(create: (_) => SparePartAddToCartProvider()),
-        ChangeNotifierProvider(create: (_) => CartSparePartsProvider()),
+        ChangeNotifierProvider(create: (_) => CartSparePartsController()),
         ChangeNotifierProvider(create:  (_) => UpdateCartQuantityController()),
       ],
       child: MyApp(

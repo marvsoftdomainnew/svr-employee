@@ -6,9 +6,11 @@ import '../../Constants/app_colors.dart';
 import '../../viewmodels/order_controller.dart';
 import '../../viewmodels/verify_otp_controller.dart';
 import '../models/response/service_request_response.dart';
+import '../viewmodels/cart_spare_parts_controller.dart';
 import '../viewmodels/send_otp_controller.dart';
 import '../viewmodels/spare_parts_controller.dart';
 import '../widgets/extra_works_section.dart';
+import '../widgets/product_summery_dialoge.dart';
 import '../widgets/spare_parts_bottom_sheet.dart';
 
 class ServiceDetailScreen extends StatefulWidget {
@@ -32,7 +34,6 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
     }
   }
 
-  // ✅ Toast Helper
   void _showToast(String msg, {Color bg = Colors.black87}) {
     Fluttertoast.showToast(
       msg: msg,
@@ -43,182 +44,6 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
       fontSize: 16.0,
     );
   }
-
-  // ✅ OTP Dialog
-  void _showOtpDialog(
-    BuildContext context,
-    String id,
-    OrderController controller,
-    Data order,
-  ) {
-    final TextEditingController otpController = TextEditingController();
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext context) {
-        return WillPopScope(
-          onWillPop: () async => false,
-          child: AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            title: const Text('OTP Verification'),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text('OTP has been sent to your mobile number.'),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: otpController,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Enter OTP',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                },
-                child: const Text('Cancel'),
-              ),
-              ElevatedButton(
-                onPressed: () async {
-                  final otp = otpController.text.trim();
-                  if (otp.isNotEmpty) {
-                    final verifyOtpController =
-                        Provider.of<VerifyOtpController>(
-                          context,
-                          listen: false,
-                        );
-                    final success = await verifyOtpController.verifyOtp(
-                      id,
-                      int.parse(otp),
-                    );
-                    if (success) {
-                      controller.orders.removeWhere(
-                        (element) => element.id == order.id,
-                      );
-                      controller.notifyListeners();
-                      Navigator.of(context).pop();
-                      Navigator.of(context).pop(); // Close detail screen
-                      _showToast("OTP Verified", bg: AppColors.confirmGreen);
-                    } else {
-                      _showToast(
-                        verifyOtpController.errorMessage ??
-                            'Verification failed',
-                        bg: Colors.red,
-                      );
-                    }
-                  } else {
-                    _showToast("Please enter OTP", bg: Colors.red);
-                  }
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                ),
-                child: const Text('Verify'),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  // ✅ Summary Dialog
-  void _showSummaryDialog(
-    BuildContext context,
-    OrderController controller,
-    Data order,
-  ) {
-    // final spareParts = SparePartsSectionState.selectedParts;
-    final extraWorks = ExtraWorkSectionState.extraWorks;
-
-    showDialog(
-      context: context,
-      builder: (ctx) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          title: const Text("Service Summary"),
-          content: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (_showSpareParts) ...[
-                  const Text(
-                    "Spare Parts:",
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                  ),
-                  const SizedBox(height: 6),
-                  // if (spareParts.isEmpty) const Text("No spare parts selected"),
-                  // ...spareParts.map(
-                  //   (p) => Text("• ${p.name} (x${p.quantity})"),
-                  // ),
-                  const SizedBox(height: 16),
-                ],
-                if (_showExtraWork) ...[
-                  const Text(
-                    "Extra Work:",
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                  ),
-                  const SizedBox(height: 6),
-                  if (extraWorks.isEmpty) const Text("No extra work added"),
-                  ...extraWorks.map((w) => Text("• $w")),
-                ],
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              child: const Text("Cancel"),
-              onPressed: () => Navigator.pop(ctx),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-              ),
-              child: const Text("Proceed"),
-              onPressed: () async {
-                Navigator.pop(ctx); // close summary dialog
-
-                final sendOtpController = Provider.of<SendOtpController>(
-                  context,
-                  listen: false,
-                );
-
-                final success = await sendOtpController.sendOtp(
-                  order.userId ?? '',
-                );
-
-                if (success) {
-                  _showToast(
-                    "OTP sent successfully",
-                    bg: AppColors.confirmGreen,
-                  );
-                  _showOtpDialog(context, order.id ?? '', controller, order);
-                } else {
-                  _showToast(
-                    sendOtpController.errorMessage ??
-                        "Failed to send OTP. Try again.",
-                    bg: Colors.red,
-                  );
-                }
-              },
-            ),
-          ],
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final user = widget.order.user;
@@ -248,7 +73,6 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                     ),
                     const SizedBox(height: 8),
 
-                    // Description
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(12),
@@ -261,7 +85,6 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                         style: const TextStyle(fontSize: 16),
                       ),
                     ),
-
                     const SizedBox(height: 24),
 
                     SwitchListTile(
@@ -270,141 +93,71 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                       value: _showSpareParts,
-                      onChanged: (val) {
-                        setState(() {
-                          _showSpareParts = val;
-                        });
-                      },
+                        onChanged: (val) {
+                          setState(() => _showSpareParts = val);
+                          if (val) {
+                            Provider.of<CartSparePartsController>(context, listen: false).fetchCartItems();
+                            SparePartsBottomSheet.show(
+                              context,
+                              bookingId: widget.order.id ?? '',
+                              userId: widget.order.userId ?? '',
+                            ).whenComplete(() {
+                              setState(() => _showSpareParts = false);
+                            });
+                          }}
                     ),
-                    if (_showSpareParts) ...[
-                      SparePartsTrigger(
-                        bookingId: widget.order.id ?? '',
-                        userId: widget.order.userId ?? '',
-                      ),
+                    const SizedBox(height: 16),
 
-                      const SizedBox(height: 12),
-                      Consumer<SparePartsProvider>(
-                        builder: (context, spareProvider, _) {
-                          final selectedParts = spareProvider.spareParts
-                              .where((p) => p.name != null && p.name.isNotEmpty)
-                              .toList();
+                    // 🔹 CART ITEMS
+                    Consumer<CartSparePartsController>(
+                      builder: (context, cartProvider, _) {
+                        if (cartProvider.isLoading) {
+                          return const Center(child: CircularProgressIndicator());
+                        }
 
-                          if (selectedParts.isEmpty) {
-                            return const SizedBox(); // nothing to show
-                          }
+                        if (cartProvider.cartItems.isEmpty) {
+                          return const Text(
+                            "Your cart is empty",
+                            style: TextStyle(color: Colors.grey),
+                          );
+                        }
 
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const SizedBox(height: 12),
-                              const Text(
-                                "Selected Spare Parts:",
-                                style: TextStyle(fontWeight: FontWeight.bold),
+                        // ✅ Properly display cart items without Expanded
+                        return Column(
+                          children: cartProvider.cartItems.map((item) {
+                            return Card(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
                               ),
-                              const SizedBox(height: 8),
-                              SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                child: Row(
-                                  children: selectedParts.map((p) {
-                                    return Card(
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      elevation: 3,
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(8),
-                                        child: Column(
-                                          children: [
-                                            // Product Image
-                                            Container(
-                                              height: 100,
-                                              width: double.infinity,
-                                              decoration: BoxDecoration(
-                                                borderRadius:
-                                                    BorderRadius.circular(12),
-                                                color: Colors.grey[200],
-                                                image: p.thumbnail != null
-                                                    ? DecorationImage(
-                                                        image: NetworkImage(
-                                                          p.thumbnail!,
-                                                        ),
-                                                        fit: BoxFit.cover,
-                                                      )
-                                                    : null,
-                                              ),
-                                              child: p.thumbnail == null
-                                                  ? const Icon(
-                                                      Icons.image,
-                                                      size: 40,
-                                                      color: Colors.grey,
-                                                    )
-                                                  : null,
-                                            ),
-
-                                            Text(
-                                              p.name,
-                                              style: const TextStyle(
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                            Text(
-                                              "${p.salePrice.toStringAsFixed(2)}",
-                                              style: const TextStyle(
-                                                fontSize: 12,
-                                                color: Colors.green,
-                                              ),
-                                            ),
-                                            // Row(
-                                            //   mainAxisAlignment:
-                                            //       MainAxisAlignment.center,
-                                            //   children: [
-                                            //     IconButton(
-                                            //       icon: const Icon(
-                                            //         Icons.remove_circle_outline,
-                                            //         size: 20,
-                                            //       ),
-                                            //       onPressed: p.quantity > 1
-                                            //           ? () {
-                                            //               setState(() {
-                                            //                 p.quantity--;
-                                            //               });
-                                            //             }
-                                            //           : null,
-                                            //     ),
-                                            //     Text(
-                                            //       p.quantity.toString(),
-                                            //       style: const TextStyle(
-                                            //         fontSize: 14,
-                                            //       ),
-                                            //     ),
-                                            //     IconButton(
-                                            //       icon: const Icon(
-                                            //         Icons.add_circle_outline,
-                                            //         size: 20,
-                                            //       ),
-                                            //       onPressed: () {
-                                            //         setState(() {
-                                            //           p.quantity++;
-                                            //         });
-                                            //       },
-                                            //     ),
-                                            //   ],
-                                            // ),
-                                          ],
-                                        ),
-                                      ),
-                                    );
-                                  }).toList(),
+                              margin: const EdgeInsets.symmetric(vertical: 6),
+                              child: ListTile(
+                                leading: ClipRRect(
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: Image.network(
+                                    item.product.thumbnail ?? "https://via.placeholder.com/80",
+                                    width: 50,
+                                    height: 50,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                                title: Text(
+                                  item.product.name,
+                                  style: const TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                                subtitle: Text(
+                                  "₹${item.product.salePrice}",
+                                  style: const TextStyle(color: Colors.green),
+                                ),
+                                trailing: Text(
+                                  "x${item.quantity}",
+                                  style: const TextStyle(fontWeight: FontWeight.bold),
                                 ),
                               ),
-                            ],
-                          );
-                        },
-                      ),
-                    ],
+                            );
+                          }).toList(),
+                        );
+                      },
+                    ),
 
                     const SizedBox(height: 16),
 
@@ -414,22 +167,16 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                       value: _showExtraWork,
-                      onChanged: (val) {
-                        setState(() {
-                          _showExtraWork = val;
-                        });
-                      },
+                      onChanged: (val) =>
+                          setState(() => _showExtraWork = val),
                     ),
                     if (_showExtraWork) const ExtraWorkSection(),
-
                     const SizedBox(height: 24),
 
                     const Text(
                       "User Information",
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
-                      ),
+                      style:
+                      TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
                     ),
                     const SizedBox(height: 16),
 
@@ -461,16 +208,22 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                 ),
               ),
             ),
-
-            // ✅ Bottom Button
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               child: ElevatedButton(
-                onPressed: () {
-                  _showSummaryDialog(context, controller, widget.order);
-                },
-                style: ElevatedButton.styleFrom(
+    onPressed: () {
+    SummaryDialog.show(
+    context,
+    controller: controller,
+    order: widget.order,
+    showSpareParts: _showSpareParts,  // तुम्हारा bool state
+    showExtraWork: _showExtraWork,    // तुम्हारा bool state
+    );
+    },
+
+
+    style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
