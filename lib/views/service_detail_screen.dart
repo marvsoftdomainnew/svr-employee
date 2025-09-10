@@ -3,15 +3,15 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../Constants/app_colors.dart';
-import '../../viewmodels/order_controller.dart';
-import '../../viewmodels/verify_otp_controller.dart';
-import '../models/response/service_request_response.dart';
-import '../viewmodels/cart_spare_parts_controller.dart';
-import '../viewmodels/send_otp_controller.dart';
-import '../viewmodels/spare_parts_controller.dart';
+import '../viewmodels/delivery viewmodels/order_controller.dart';
+import '../models/response/service response/service_request_response.dart';
+import '../viewmodels/service viewmodels/cart_spare_parts_controller.dart';
+import '../viewmodels/service viewmodels/remove_cartitem_provider.dart';
+import '../viewmodels/service viewmodels/update_quantity_controller.dart';
 import '../widgets/extra_works_section.dart';
 import '../widgets/product_summery_dialoge.dart';
 import '../widgets/spare_parts_bottom_sheet.dart';
+import '../../constants/api_constants.dart';
 
 class ServiceDetailScreen extends StatefulWidget {
   final Data order;
@@ -24,6 +24,17 @@ class ServiceDetailScreen extends StatefulWidget {
 class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
   bool _showSpareParts = false;
   bool _showExtraWork = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<CartSparePartsController>(
+        context,
+        listen: false,
+      ).fetchCartItems(widget.order.id ?? '', widget.order.userId ?? '');
+    });
+  }
 
   String _formatDateTime(String? date) {
     if (date == null) return '';
@@ -44,10 +55,16 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
       fontSize: 16.0,
     );
   }
+
   @override
   Widget build(BuildContext context) {
     final user = widget.order.user;
-    final controller = Provider.of<OrderController>(context, listen: false);
+    final orderController = Provider.of<OrderController>(
+      context,
+      listen: false,
+    );
+    final cartController = Provider.of<CartSparePartsController>(context);
+    final updateController = Provider.of<UpdateCartQuantityController>(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -72,7 +89,6 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                       ),
                     ),
                     const SizedBox(height: 8),
-
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(12),
@@ -87,155 +103,328 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                     ),
                     const SizedBox(height: 24),
 
+                    // Spare Parts Switch
                     SwitchListTile(
                       title: const Text(
                         "Do you need Spare Parts?",
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                       value: _showSpareParts,
-                        onChanged: (val) {
-                          setState(() => _showSpareParts = val);
-                          if (val) {
-                            Provider.of<CartSparePartsController>(context, listen: false).fetchCartItems();
-                            SparePartsBottomSheet.show(
-                              context,
-                              bookingId: widget.order.id ?? '',
-                              userId: widget.order.userId ?? '',
-                            ).whenComplete(() {
-                              setState(() => _showSpareParts = false);
-                            });
-                          }}
-                    ),
-                    const SizedBox(height: 16),
-
-                    // 🔹 CART ITEMS
-                    Consumer<CartSparePartsController>(
-                      builder: (context, cartProvider, _) {
-                        if (cartProvider.isLoading) {
-                          return const Center(child: CircularProgressIndicator());
-                        }
-
-                        if (cartProvider.cartItems.isEmpty) {
-                          return const Text(
-                            "Your cart is empty",
-                            style: TextStyle(color: Colors.grey),
+                      onChanged: (val) {
+                        setState(() => _showSpareParts = val);
+                        if (val) {
+                          cartController.fetchCartItems(
+                            widget.order.id ?? '',
+                            widget.order.userId ?? '',
                           );
+                          SparePartsBottomSheet.show(
+                            context,
+                            bookingId: widget.order.id ?? '',
+                            userId: widget.order.userId ?? '',
+                          ).whenComplete(() {
+                            setState(() => _showSpareParts = false);
+                          });
                         }
-
-                        // ✅ Properly display cart items without Expanded
-                        return Column(
-                          children: cartProvider.cartItems.map((item) {
-                            return Card(
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              margin: const EdgeInsets.symmetric(vertical: 6),
-                              child: ListTile(
-                                leading: ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: Image.network(
-                                    item.product.thumbnail ?? "https://via.placeholder.com/80",
-                                    width: 50,
-                                    height: 50,
-                                    fit: BoxFit.cover,
-                                  ),
-                                ),
-                                title: Text(
-                                  item.product.name,
-                                  style: const TextStyle(fontWeight: FontWeight.bold),
-                                ),
-                                subtitle: Text(
-                                  "₹${item.product.salePrice}",
-                                  style: const TextStyle(color: Colors.green),
-                                ),
-                                trailing: Text(
-                                  "x${item.quantity}",
-                                  style: const TextStyle(fontWeight: FontWeight.bold),
-                                ),
-                              ),
-                            );
-                          }).toList(),
-                        );
                       },
                     ),
+                    const SizedBox(height: 16),
+
+                    // Cart Items
+                    cartController.isLoading
+                        ? const Center(child: CircularProgressIndicator())
+                        : _buildCartItems(cartController, updateController),
 
                     const SizedBox(height: 16),
 
+                    // Extra Work Switch
                     SwitchListTile(
                       title: const Text(
                         "Do you need Extra Work?",
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                       value: _showExtraWork,
-                      onChanged: (val) =>
-                          setState(() => _showExtraWork = val),
+                      onChanged: (val) => setState(() => _showExtraWork = val),
                     ),
                     if (_showExtraWork) const ExtraWorkSection(),
-                    const SizedBox(height: 24),
 
+                    const SizedBox(height: 24),
                     const Text(
                       "User Information",
-                      style:
-                      TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                      ),
                     ),
                     const SizedBox(height: 16),
-
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppColors.lightPrimary.withOpacity(0.3),
-                        border: Border.all(
-                          color: AppColors.primary.withOpacity(0.3),
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text("Name: ${user?.name ?? 'N/A'}"),
-                          Text("Mobile: ${user?.mobile ?? 'N/A'}"),
-                          Text("City: ${user?.city ?? 'N/A'}"),
-                          Text("Address: ${user?.address ?? 'N/A'}"),
-                          const SizedBox(height: 8),
-                          Text(
-                            "Created At: ${_formatDateTime(widget.order.createdAt)}",
-                          ),
-                        ],
-                      ),
-                    ),
+                    _buildUserInfo(user),
                   ],
                 ),
               ),
             ),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              child: ElevatedButton(
-    onPressed: () {
-    SummaryDialog.show(
-    context,
-    controller: controller,
-    order: widget.order,
-    showSpareParts: _showSpareParts,  // तुम्हारा bool state
-    showExtraWork: _showExtraWork,    // तुम्हारा bool state
+            _buildCompleteButton(orderController, cartController),
+          ],
+        ),
+      ),
     );
-    },
+  }
 
+  Widget _buildUserInfo(user) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.lightPrimary.withOpacity(0.3),
+        border: Border.all(color: AppColors.primary.withOpacity(0.3)),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text("Name: ${user?.name ?? 'N/A'}"),
+          Text("Mobile: ${user?.mobile ?? 'N/A'}"),
+          Text("City: ${user?.city ?? 'N/A'}"),
+          Text("Address: ${user?.address ?? 'N/A'}"),
+          const SizedBox(height: 8),
+          Text("Created At: ${_formatDateTime(widget.order.createdAt)}"),
+        ],
+      ),
+    );
+  }
 
-    style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+  Widget _buildCompleteButton(
+    OrderController controller,
+    CartSparePartsController cartController,
+  ) {
+    final cartItems = cartController.getCart(widget.order.id ?? '');
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      child: ElevatedButton(
+        onPressed: () {
+          // ✅ Yaha print kar do
+          for (var item in cartItems) {
+            debugPrint("PASSING => ${item.product.name} (x${item.quantity})");
+          }
+          SummaryDialog.show(
+            context,
+            controller: controller,
+            order: widget.order,
+            showSpareParts: _showSpareParts,
+            showExtraWork: _showExtraWork,
+            cartItems: cartItems, // ✅ pass karo
+          );
+        },
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+        child: const Text("Complete"),
+      ),
+    );
+  }
+
+  Widget _buildCartItems(cartController, updateController) {
+    final cartItems = cartController.getCart(widget.order.id ?? '');
+    if (cartItems.isEmpty) {
+      return const Text(
+        "Your cart is empty",
+        style: TextStyle(color: Colors.grey),
+      );
+    }
+
+    final width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
+
+    return SizedBox(
+      height: 280,
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        itemCount: cartItems.length,
+        itemBuilder: (context, index) {
+          final item = cartItems[index];
+          return Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: _buildCartItem(item, updateController, width * 0.45, height),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildCartItem(
+    item,
+    UpdateCartQuantityController updateController,
+    double cardWidth,
+    double height,
+  ) {
+    final removeController = Provider.of<RemoveCartItemController>(context);
+
+    return Container(
+      width: cardWidth,
+      margin: const EdgeInsets.symmetric(vertical: 2),
+      child: Card(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        elevation: 2,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(16),
+              ),
+              child: Image.network(
+                item.product.thumbnail != null
+                    ? "${ApiConstants.imageurl}/${item.product.thumbnail}"
+                    : "https://media-ik.croma.com/prod/https://media.tatacroma.com/Croma%20Assets/Small%20Appliances/Water%20Purifier/Images/212088_0_xvadqo.png?tr=w-640",
+                width: double.infinity,
+                height: 140,
+                fit: BoxFit.cover,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.product.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                    ),
                   ),
-                ),
-                child: const Text("Complete"),
+                  const SizedBox(height: 4),
+                  Text(
+                    "₹${item.product.salePrice}",
+                    style: const TextStyle(
+                      color: Colors.orange,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      _qtyButton(
+                        icon: Icons.remove,
+                        onTap: () async {
+                          if (item.quantity > 1 &&
+                              !updateController.isLoading) {
+                            final oldQty = item.quantity;
+
+                            // ✅ UI me turant update
+                            item.quantity = oldQty - 1;
+                            setState(() {});
+
+                            // 🔹 API call
+                            final success = await updateController
+                                .updateQuantity(item.id, item.quantity);
+
+                            // ❌ API fail → quantity wapas purani value
+                            if (!success) {
+                              item.quantity = oldQty;
+                              setState(() {});
+                              _showToast(updateController.responseMessage);
+                            }
+                          }
+                        },
+                      ),
+
+                      // Quantity display
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Text(
+                          item.quantity.toString(),
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+
+                      // Increase button
+                      _qtyButton(
+                        icon: Icons.add,
+                        onTap: () async {
+                          if (!updateController.isLoading) {
+                            final oldQty = item.quantity;
+
+                            // ✅ UI me turant update
+                            item.quantity = oldQty + 1;
+                            setState(() {});
+
+                            // 🔹 API call
+                            final success = await updateController
+                                .updateQuantity(item.id, item.quantity);
+
+                            // ❌ API fail → quantity wapas purani value
+                            if (!success) {
+                              item.quantity = oldQty;
+                              setState(() {});
+                              _showToast(updateController.responseMessage);
+                            }
+                          }
+                        },
+                      ),
+
+                      IconButton(
+                        icon: const Icon(
+                          Icons.delete_outline,
+                          color: Colors.redAccent,
+                        ),
+                        onPressed: () async {
+                          final cartId = item.id; // <-- Cart item ka id
+                          final success = await removeController.removeItem(
+                            cartId,
+                          );
+
+                          if (success) {
+                            // Cart ko refresh karo
+                            await Provider.of<CartSparePartsController>(
+                              context,
+                              listen: false,
+                            ).fetchCartItems(
+                              widget.order.id ?? '',
+                              widget.order.userId ?? '',
+                            );
+
+                            _showToast("Item removed", bg: Colors.redAccent);
+                          } else {
+                            _showToast(
+                              removeController.responseMessage,
+                              bg: Colors.orange,
+                            );
+                          }
+                        },
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _qtyButton({required IconData icon, required VoidCallback onTap}) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.grey.shade200,
+        ),
+        padding: const EdgeInsets.all(2),
+        child: Icon(icon, size: 20),
       ),
     );
   }

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:svr_employe/Constants/app_colors.dart';
-import '../../viewmodels/order_controller.dart';
+import '../../../viewmodels/delivery viewmodels/order_controller.dart';
 
 class CompletedScreen extends StatefulWidget {
   const CompletedScreen({super.key});

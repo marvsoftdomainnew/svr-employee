@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:slide_to_act/slide_to_act.dart';
-import '../../models/response/assigned_delivery_response.dart';
+import '../models/response/delivery reponse/assigned_delivery_response.dart';
 
 class OrderCompletionScreen extends StatefulWidget {
   final AssignedDeliveryData order;
@@ -42,7 +42,7 @@ class _OrderCompletionScreenState extends State<OrderCompletionScreen> {
                     Text(
                       "Order ID: ${order.orderId}",
                       style: const TextStyle(
-                        fontSize: 18,
+                        fontSize: 18, 
                         fontWeight: FontWeight.bold,
                       ),
                     ),

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:svr_employe/views/dashboard/profile_screen.dart';
-import '../../Constants/app_colors.dart';
-import '../../viewmodels/order_controller.dart';
+import 'package:svr_employe/views/service%20veiw/dashboard/profile_screen.dart';
+import '../../../Constants/app_colors.dart';
+import '../../../viewmodels/delivery viewmodels/order_controller.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});

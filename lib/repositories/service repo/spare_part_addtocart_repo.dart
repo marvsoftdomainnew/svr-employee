@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:svr_employe/Constants/api_constants.dart';
 import 'package:svr_employe/services/api_service.dart';
-import '../models/request/spare_part_addtocart_request.dart';
-import '../models/response/spare_part_addtocart_response.dart';
+import '../../models/request/service request/spare_part_addtocart_request.dart';
+import '../../models/response/service response/spare_part_addtocart_response.dart';
 
 class SparePartAddToCartRepo {
   final Dio _dio = ApiService.dio;

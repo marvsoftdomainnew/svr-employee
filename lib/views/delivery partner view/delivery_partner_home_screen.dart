@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../Constants/app_colors.dart';
-import '../../viewmodels/assigned_delivery_controller.dart';
-import '../dashboard/profile_screen.dart';
+import '../../viewmodels/delivery viewmodels/assigned_delivery_controller.dart';
+import '../service veiw/dashboard/profile_screen.dart';
 import 'delivery_partner_orderdetail_screen.dart';
 
 class DeliveryPartnerHomeScreen extends StatefulWidget {
@@ -22,8 +22,10 @@ class _DeliveryPartnerHomeScreenState extends State<DeliveryPartnerHomeScreen> {
     super.initState();
     // Fetch deliveries from API when screen loads
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<AssignedDeliveryController>(context, listen: false)
-          .fetchAssignedDeliveries();
+      Provider.of<AssignedDeliveryController>(
+        context,
+        listen: false,
+      ).fetchAssignedDeliveries();
     });
   }
 
@@ -47,8 +49,10 @@ class _DeliveryPartnerHomeScreenState extends State<DeliveryPartnerHomeScreen> {
           appBar: AppBar(
             title: const Text(
               "Dashboard",
-              style:
-                  TextStyle(fontWeight: FontWeight.bold, color: AppColors.black),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: AppColors.black,
+              ),
             ),
             backgroundColor: AppColors.lightPrimary,
             foregroundColor: Colors.white,
@@ -62,7 +66,10 @@ class _DeliveryPartnerHomeScreenState extends State<DeliveryPartnerHomeScreen> {
                   shape: BoxShape.circle,
                 ),
                 child: IconButton(
-                  icon: const Icon(Icons.person_outline, color: AppColors.black),
+                  icon: const Icon(
+                    Icons.person_outline,
+                    color: AppColors.black,
+                  ),
                   onPressed: () {
                     Navigator.push(
                       context,
@@ -77,101 +84,116 @@ class _DeliveryPartnerHomeScreenState extends State<DeliveryPartnerHomeScreen> {
             child: controller.isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : controller.errorMessage != null
-                    ? Center(child: Text(controller.errorMessage!))
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: _countCard(
-                                    "Pending Orders",
-                                    pendingCount,
-                                    Colors.orange,
-                                  ),
-                                ),
-                                const SizedBox(width: 16),
-                                Expanded(
-                                  child: _countCard(
-                                    "Picked Orders",
-                                    pickedCount,
-                                    Colors.blue,
-                                  ),
-                                ),
-                              ],
+                ? Center(child: Text(controller.errorMessage!))
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: _countCard(
+                                "Pending Orders",
+                                pendingCount,
+                                Colors.orange,
+                              ),
                             ),
-                          ),
-                          // const SizedBox(height: 16),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: Row(
-                              children: [
-                                _tabOption("Pending", "pending"),
-                                const SizedBox(width: 12),
-                                _tabOption("Picked", "picked"),
-                              ],
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: _countCard(
+                                "Picked Orders",
+                                pickedCount,
+                                Colors.blue,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 20),
-                          Expanded(
-                            child: filteredDeliveries.isEmpty
-                                ? const Center(child: Text("No orders available"))
-                                : ListView.builder(
-                                    padding: EdgeInsets.zero,
-                                    itemCount: filteredDeliveries.length,
-                                    itemBuilder: (context, index) {
-                                      final order = filteredDeliveries[index];
-                                      final isPending = order.status == "pending";
-
-                                      return Card(
-                                        margin: const EdgeInsets.symmetric(
-                                          horizontal: 16,
-                                          vertical: 8,
-                                        ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(14),
-                                        ),
-                                        elevation: 3,
-                                        child: ListTile(
-                                          leading: CircleAvatar(
-                                            backgroundColor: isPending
-                                                ? Colors.orange.shade100
-                                                : Colors.blue.shade100,
-                                            child: Icon(
-                                              Icons.shopping_bag,
-                                              color:
-                                                  isPending ? Colors.orange : Colors.blue,
-                                            ),
-                                          ),
-                                          title: Text("Order #${order.orderId}"),
-                                          subtitle: Text(
-                                            "Employee ID: ${order.employeeId}\nDelivery Date: ${order.deliveryDate}",
-                                          ),
-                                          trailing: Text(
-                                            isPending ? "Pending" : "Picked",
-                                            style: TextStyle(
-                                              color: isPending ? Colors.orange : Colors.blue,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                          onTap: () {
-                                            Navigator.push(
-                                              context,
-                                              MaterialPageRoute(
-                                                builder: (_) =>
-                                                    OrderDetailsScreen(order: order),
-                                              ),
-                                            );
-                                          },
-                                        ),
-                                      );
-                                    },
-                                  ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
+                      // const SizedBox(height: 16),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Row(
+                          children: [
+                            _tabOption("Pending", "pending"),
+                            const SizedBox(width: 12),
+                            _tabOption("Picked", "picked"),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Expanded(
+                        child: filteredDeliveries.isEmpty
+                            ? const Center(child: Text("No orders available"))
+                            : ListView.builder(
+                                padding: EdgeInsets.zero,
+                                itemCount: filteredDeliveries.length,
+                                itemBuilder: (context, index) {
+                                  final order = filteredDeliveries[index];
+                                  final isPending = order.status == "pending";
+
+                                  return Card(
+                                    margin: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 8,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                    elevation: 3,
+                                    child: ListTile(
+                                      // leading: CircleAvatar(
+                                      //   backgroundColor: isPending
+                                      //       ? Colors.orange.shade100
+                                      //       : Colors.blue.shade100,
+                                      //   child: Icon(
+                                      //     Icons.shopping_bag,
+                                      //     color: isPending
+                                      //         ? Colors.orange
+                                      //         : Colors.blue,
+                                      //   ),
+                                      // ),
+                                      title: Text(
+                                       "${order.order!.orderNo}",
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      subtitle: Text(
+                                        "Payment: ${order.order?.payMode}\nDelivery Date: ${order.deliveryDate}",
+                                      ),
+
+                                      trailing: Text(
+                                        isPending ? "Pending" : "Picked",
+                                        style: TextStyle(
+                                          color: isPending
+                                              ? Colors.orange
+                                              : Colors.blue,
+                                              fontSize: 18,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+
+                                      onTap: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) => OrderDetailsScreen(
+                                              order: order,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  );
+                                },
+                              ),
+                      ),
+                    ],
+                  ),
           ),
         );
       },

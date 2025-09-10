@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:svr_employe/services/sharedpreferences_service.dart';
-import '../../Constants/app_colors.dart';
-import '../delivery partner view/delivery_partner_home_screen.dart';
+import '../../../Constants/app_colors.dart';
+import '../../delivery partner view/delivery_partner_home_screen.dart';
 import 'accepted_screen.dart';
 import 'complete_screen.dart';
 import 'home_screen.dart';
 import 'service_screen.dart';
-import '../../constants/app_keys.dart';
+import '../../../constants/app_keys.dart';
 
 class DashboardScreen extends StatefulWidget {
   final String? role; // optional bana diya
@@ -41,7 +41,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       _role = role!;
       print("📌 Final role in dashboard: $_role");
 
-      if (_role == "delivery_partner") {
+      if (_role == "Delivery Partner") {
         _navItems = [
           _NavItem("Home", Icons.home, const DeliveryPartnerHomeScreen()),
           _NavItem("Accepted", Icons.checklist, const AcceptedScreen()),

@@ -30,7 +30,7 @@ class CartItem {
   final String employeeId;
   final String userId;
   final String productId;
-  final int quantity;
+   int quantity;
   final String status;
   final DateTime createdAt;
   final DateTime updatedAt;

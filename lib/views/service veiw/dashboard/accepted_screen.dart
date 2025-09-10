@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:svr_employe/Constants/app_colors.dart';
-import '../../models/response/service_request_response.dart';
-import '../../viewmodels/order_controller.dart';
-import '../../viewmodels/verify_otp_controller.dart';
-import '../service_detail_screen.dart';
+import '../../../models/response/service response/service_request_response.dart';
+import '../../../viewmodels/delivery viewmodels/order_controller.dart';
+import '../../../viewmodels/verify_otp_controller.dart';
+import '../../service_detail_screen.dart';
 
 class AcceptedScreen extends StatefulWidget {
   const AcceptedScreen({super.key});

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../models/response/spare_part_addtocart_response.dart';
-import '../repositories/spare_part_addtocart_repo.dart';
+import '../../models/response/service response/spare_part_addtocart_response.dart';
+import '../../repositories/service repo/spare_part_addtocart_repo.dart';
 
 class SparePartAddToCartProvider with ChangeNotifier {
   final SparePartAddToCartRepo _repo = SparePartAddToCartRepo();

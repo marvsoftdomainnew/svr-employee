@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:svr_employe/views/auth/login_screen.dart';
-import 'package:svr_employe/views/dashboard/dashboard_screen.dart';
-import 'package:svr_employe/views/dashboard/profile_screen.dart';
+import 'package:svr_employe/views/service%20veiw/dashboard/dashboard_screen.dart';
+import 'package:svr_employe/views/service%20veiw/dashboard/profile_screen.dart';
 import 'app_routes.dart';
 
 class RouteGenerator {

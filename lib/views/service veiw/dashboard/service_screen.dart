@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import '../../Constants/app_colors.dart';
-import '../../viewmodels/order_controller.dart';
-import '../../widgets/product_service_card.dart';
-import '../product_sevice_detail_screen.dart';
-import '../service_detail_screen.dart';
+import '../../../Constants/app_colors.dart';
+import '../../../viewmodels/delivery viewmodels/order_controller.dart';
+import '../../../widgets/product_service_card.dart';
+import '../../product_sevice_detail_screen.dart';
+import '../../service_detail_screen.dart';
 
 class ServiceScreen extends StatefulWidget {
   const ServiceScreen({super.key});

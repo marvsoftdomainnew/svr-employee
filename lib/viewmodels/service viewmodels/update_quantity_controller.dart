@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../repositories/update_quantity_repo.dart';
+import '../../repositories/service repo/update_quantity_repo.dart';
 
 class UpdateCartQuantityController extends ChangeNotifier {
   final UpdateCartQuantityRepo _repo = UpdateCartQuantityRepo();

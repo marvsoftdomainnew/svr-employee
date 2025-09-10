@@ -1,7 +1,7 @@
 import 'package:svr_employe/Constants/api_constants.dart';
 import 'package:svr_employe/services/api_service.dart';
 
-import '../models/response/update_cart_quantity_response.dart';
+import '../../models/response/service response/update_cart_quantity_response.dart';
 
 class UpdateCartQuantityRepo {
   final _dio = ApiService.dio;

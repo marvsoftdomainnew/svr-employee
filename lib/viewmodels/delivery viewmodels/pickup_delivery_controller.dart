@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../models/response/pickedup_delivery_response.dart';
-import '../repositories/pickup_delivery_repo.dart';
+import '../../models/response/delivery reponse/pickedup_delivery_response.dart';
+import '../../repositories/delivery repo/pickup_delivery_repo.dart';
 
 class PickupDeliveryController with ChangeNotifier {
   final PickupDeliveryRepo _repo = PickupDeliveryRepo();

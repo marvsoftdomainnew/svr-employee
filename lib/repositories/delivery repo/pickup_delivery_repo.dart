@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:svr_employe/Constants/api_constants.dart';
 import 'package:svr_employe/services/api_service.dart';
 
-import '../models/response/pickedup_delivery_response.dart';
+import '../../models/response/delivery reponse/pickedup_delivery_response.dart';
 
 class PickupDeliveryRepo {
   final Dio _dio = ApiService.dio;

@@ -3,8 +3,8 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import '../../Constants/app_colors.dart';
 import '../viewmodels/verify_otp_controller.dart';
-import '../../viewmodels/order_controller.dart';
-import '../models/response/service_request_response.dart';
+import '../viewmodels/delivery viewmodels/order_controller.dart';
+import '../models/response/service response/service_request_response.dart';
 
 class OtpDialog {
   static void show(

@@ -50,8 +50,8 @@
 
 
 import 'package:flutter/material.dart';
-import '../models/response/spare_parts_response.dart';
-import '../repositories/spareparts_repository.dart';
+import '../../models/response/service response/spare_parts_response.dart';
+import '../../repositories/service repo/spareparts_repository.dart';
 
 class SparePartsProvider with ChangeNotifier {
   final SparepartsRepository _sparepartsRepo = SparepartsRepository();
