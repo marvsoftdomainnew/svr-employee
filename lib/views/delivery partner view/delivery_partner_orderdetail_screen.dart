@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:slide_to_act/slide_to_act.dart';
+import '../../Constants/app_colors.dart';
 import '../../viewmodels/delivery viewmodels/assigned_delivery_details_controller.dart';
-import '../order_completion_screen.dart';
-import '../../models/response/delivery reponse/assigned_delivery_response.dart';
+import '../../viewmodels/delivery viewmodels/send_deliveryotp_controller.dart';
+import 'order_completion_screen.dart';
 
 class OrderDetailsScreen extends StatefulWidget {
-  final AssignedDeliveryData order;
-  const OrderDetailsScreen({super.key, required this.order});
+  final String orderId; // only ID
+  const OrderDetailsScreen({super.key, required this.orderId});
 
   @override
   State<OrderDetailsScreen> createState() => _OrderDetailsScreenState();
@@ -15,36 +17,46 @@ class OrderDetailsScreen extends StatefulWidget {
 
 class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
   late DeliveryDetailsController controller;
-  late String orderStatus;
 
   @override
   void initState() {
     super.initState();
-    orderStatus = widget.order.status;
     controller = Provider.of<DeliveryDetailsController>(context, listen: false);
-    controller.fetchDeliveryDetails(widget.order.id);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.fetchDeliveryDetails(widget.orderId);
+    });
   }
 
   Future<void> _updateStatus(String newStatus) async {
     try {
       await controller.updateDeliveryStatus(newStatus);
-      setState(() {
-        orderStatus = newStatus;
-      });
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text("Order marked as $newStatus")));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("✅ Order marked as $newStatus")));
     } catch (e) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text("❌ Failed: $e")));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("❌ Failed: $e")));
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xfff5f6fa),
       appBar: AppBar(
-        title: Text("Order ${widget.order.order?.orderNo}"),
-        backgroundColor: Colors.blue,
+        title: const Text("Order Details"),
+        centerTitle: true,
+        backgroundColor: AppColors.primary,
+        // flexibleSpace: Container(
+        //   decoration: const BoxDecoration(
+        //     gradient: LinearGradient(
+        //       colors: [Color(0xff6a11cb), Color(0xff2575fc)],
+        //       begin: Alignment.topLeft,
+        //       end: Alignment.bottomRight,
+        //     ),
+        //   ),
+        // ),
         elevation: 0,
       ),
       body: Consumer<DeliveryDetailsController>(
@@ -52,129 +64,230 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
           if (controller.isLoading) {
             return const Center(child: CircularProgressIndicator());
           }
-
           if (controller.errorMessage != null) {
-            return Center(child: Text(controller.errorMessage!));
+            return Center(
+              child: Text(
+                controller.errorMessage!,
+                style: const TextStyle(color: Colors.red, fontSize: 16),
+              ),
+            );
           }
-
-          final delivery = controller.deliveryDetails;
-          if (delivery == null) {
+          final details = controller.deliveryDetails;
+          if (details == null || details.data == null) {
             return const Center(child: Text("No details found"));
           }
+          final delivery = details.data!;
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(20),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Delivery Details Card
-                Card(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                // 🟢 Order Info Card
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    gradient: LinearGradient(
+                      colors: [Colors.white.withOpacity(0.9), Colors.white],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.05),
+                        blurRadius: 10,
+                        offset: const Offset(0, 5),
+                      ),
+                    ],
                   ),
-                  elevation: 3,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "Order No: ${widget.order.order?.orderNo}",
-                          style: const TextStyle(
-                              fontSize: 20, fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          "User Name: ${widget.order.order?.user ?? 'N/A'}",
-                          style: const TextStyle(fontSize: 16),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          "Delivery Date: ${delivery.deliveryDate}",
-                          style: const TextStyle(fontSize: 16),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          "Address: ${delivery.address}",
-                          style: const TextStyle(fontSize: 16),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          "Status: ${delivery.status?.toUpperCase() ?? 'PENDING'}",
-                          style: TextStyle(
-                              fontSize: 16,
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Icon(LucideIcons.package, color: Colors.deepPurple),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              "Order No: ${delivery.order.orderNo}",
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const Divider(height: 20),
+                      Row(
+                        children: [
+                          Icon(LucideIcons.user, color: Colors.teal),
+                          const SizedBox(width: 10),
+                          Text(delivery.order.user.name),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Icon(LucideIcons.phone, color: Colors.blue),
+                          const SizedBox(width: 10),
+                          Text(" ${delivery.order.user.mobile}"),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Icon(LucideIcons.calendar, color: Colors.blue),
+                          const SizedBox(width: 10),
+                          Text("Delivery Date: ${delivery.deliveryDate}"),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Icon(LucideIcons.mapPin, color: Colors.orange),
+                          const SizedBox(width: 10),
+                          Expanded(child: Text(delivery.order.user.address)),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Icon(LucideIcons.info, color: Colors.purple),
+                          const SizedBox(width: 10),
+                          Text(
+                            "Order Status: ${delivery.status[0].toUpperCase()}${delivery.status.substring(1)}",
+                            style: TextStyle(
                               fontWeight: FontWeight.bold,
                               color: delivery.status == "pending"
                                   ? Colors.orange
                                   : delivery.status == "picked"
-                                      ? Colors.blue
-                                      : Colors.green),
-                        ),
-                      ],
-                    ),
+                                  ? Colors.blue
+                                  : Colors.green,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+
+                      Row(
+                        children: [
+                          Icon(
+                            delivery.order.isPaymentDone == 1
+                                ? LucideIcons.badgeCheck
+                                : Icons.error,
+                            color: delivery.order.isPaymentDone == 1
+                                ? Colors.green
+                                : Colors.red,
+                          ),
+                          const SizedBox(width: 10),
+                          Text(
+                            "Payment Status: ${delivery.order.isPaymentDone == 1 ? "Paid" : "Pending"}",
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: delivery.order.isPaymentDone == 1
+                                  ? Colors.green
+                                  : Colors.red,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 40),
 
-                // Slide action buttons
+                // 🟢 Action Buttons
                 if (delivery.status == "pending") ...[
-                  Builder(
-                    builder: (context) {
-                      final GlobalKey<SlideActionState> _key = GlobalKey();
-                      return SlideAction(
-                        key: _key,
-                        outerColor: Colors.blue,
-                        innerColor: Colors.white,
-                        text: "Slide to Pick",
-                        textStyle: const TextStyle(
-                            color: Colors.white, fontWeight: FontWeight.bold),
-                        sliderButtonIcon: const Icon(
-                          Icons.local_shipping,
-                          color: Colors.blue,
-                        ),
-                        onSubmit: () async {
-                          await _updateStatus("picked");
-                          _key.currentState?.reset();
-                        },
-                      );
-                    },
+                  SlideAction(
+                    outerColor: Colors.blueAccent,
+                    innerColor: Colors.white,
+                    elevation: 4,
+                    borderRadius: 100,
+                    text: "Slide to Pick",
+                    textStyle: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                    onSubmit: () async => await _updateStatus("picked"),
                   ),
                 ] else if (delivery.status == "picked") ...[
-                  Builder(
-                    builder: (context) {
-                      final GlobalKey<SlideActionState> _key = GlobalKey();
+                  Consumer<SendDeliveryotpController>(
+                    builder: (context, otpController, _) {
                       return SlideAction(
-                        key: _key,
                         outerColor: Colors.green,
                         innerColor: Colors.white,
-                        text: "Slide to Complete",
+                        elevation: 4,
+                        borderRadius: 100,
+                        text: "Slide to Send OTP",
                         textStyle: const TextStyle(
-                            color: Colors.white, fontWeight: FontWeight.bold),
-                        sliderButtonIcon: const Icon(
-                          Icons.done_all,
-                          color: Colors.green,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
                         ),
-                        onSubmit: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  OrderCompletionScreen(order: widget.order),
-                            ),
+                        onSubmit: () async {
+                          bool success = await otpController.sendDeliveryOtp(
+                            delivery.order.user.id,
                           );
+                          if (success) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  "✅ OTP sent: ${otpController.otp}",
+                                ),
+                              ),
+                            );
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    OrderCompletionScreen(order: delivery),
+                              ),
+                            );
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  "❌ Failed to send OTP: ${otpController.errorMessage}",
+                                ),
+                              ),
+                            );
+                          }
                         },
                       );
                     },
                   ),
+
+                  // SlideAction(
+                  //   outerColor: Colors.green,
+                  //   innerColor: Colors.white,
+                  //   elevation: 4,
+                  //   borderRadius: 100,
+                  //   text: "Slide to Send OTP",
+                  //   textStyle: const TextStyle(
+                  //     fontSize: 16,
+                  //     fontWeight: FontWeight.bold,
+                  //     color: Colors.white,
+                  //   ),
+                  //   onSubmit: () {
+                  //     Navigator.push(
+                  //       context,
+                  //       MaterialPageRoute(
+                  //         builder: (_) =>
+                  //             OrderCompletionScreen(order: delivery),
+                  //       ),
+                  //     );
+                  //   },
+                  // ),
                 ] else ...[
-                  Center(
+                  const Center(
                     child: Text(
-                      "✅ Order Completed",
+                      "🎉 Order Completed",
                       style: TextStyle(
-                        fontSize: 18,
+                        fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: Colors.green[700],
+                        color: Colors.green,
                       ),
                     ),
                   ),

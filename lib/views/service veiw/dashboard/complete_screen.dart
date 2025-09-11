@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:svr_employe/Constants/app_colors.dart';
-import '../../../viewmodels/delivery viewmodels/order_controller.dart';
+import '../../../viewmodels/service viewmodels/assigned_service_controller.dart';
 
 class CompletedScreen extends StatefulWidget {
   const CompletedScreen({super.key});
@@ -16,7 +16,7 @@ class _CompletedScreenState extends State<CompletedScreen> {
   void initState() {
     super.initState();
     Future.microtask(() =>
-        Provider.of<OrderController>(context, listen: false).fetchOrders());
+        Provider.of<AssignedServiceController>(context, listen: false).fetchOrders());
   }
 
   String _formatDateTime(String? rawDate) {
@@ -31,7 +31,7 @@ class _CompletedScreenState extends State<CompletedScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final orderController = Provider.of<OrderController>(context);
+    final orderController = Provider.of<AssignedServiceController>(context);
 
     final completedOrders = orderController.orders
         .where((order) => order.status?.toLowerCase() == 'completed')

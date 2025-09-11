@@ -2,20 +2,28 @@ import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import '../../Constants/app_colors.dart';
-import '../viewmodels/delivery viewmodels/order_controller.dart';
-import '../models/response/service response/service_request_response.dart';
-import '../viewmodels/service viewmodels/cart_spare_parts_controller.dart';
-import '../viewmodels/service viewmodels/remove_cartitem_provider.dart';
-import '../viewmodels/service viewmodels/update_quantity_controller.dart';
-import '../widgets/extra_works_section.dart';
-import '../widgets/product_summery_dialoge.dart';
-import '../widgets/spare_parts_bottom_sheet.dart';
-import '../../constants/api_constants.dart';
+import '../../../../Constants/app_colors.dart';
+import '../../../viewmodels/service viewmodels/assigned_service_controller.dart';
+import '../../../models/response/service response/assigned_service_response.dart';
+import '../../../viewmodels/send_otp_controller.dart';
+import '../../../viewmodels/service viewmodels/cart_spare_parts_controller.dart';
+import '../../../viewmodels/service viewmodels/remove_cartitem_provider.dart';
+import '../../../viewmodels/service viewmodels/update_quantity_controller.dart';
+import '../../../widgets/extra_works_section.dart';
+import '../../../widgets/otp_dialoge.dart';
+import '../../../widgets/product_summery_dialoge.dart';
+import '../../../widgets/spare_parts_bottom_sheet.dart';
+import '../../../../constants/api_constants.dart';
 
 class ServiceDetailScreen extends StatefulWidget {
-  final Data order;
-  const ServiceDetailScreen({super.key, required this.order});
+  final Data service;
+  final bool otpFlow;
+
+  const ServiceDetailScreen({
+    super.key,
+    required this.service,
+    this.otpFlow = false,
+  });
 
   @override
   State<ServiceDetailScreen> createState() => _ServiceDetailScreenState();
@@ -32,7 +40,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
       Provider.of<CartSparePartsController>(
         context,
         listen: false,
-      ).fetchCartItems(widget.order.id ?? '', widget.order.userId ?? '');
+      ).fetchCartItems(widget.service.id ?? '', widget.service.userId ?? '');
     });
   }
 
@@ -58,11 +66,8 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = widget.order.user;
-    final orderController = Provider.of<OrderController>(
-      context,
-      listen: false,
-    );
+    final user = widget.service.user;
+    final orderController = Provider.of<AssignedServiceController>(context, listen: false);
     final cartController = Provider.of<CartSparePartsController>(context);
     final updateController = Provider.of<UpdateCartQuantityController>(context);
 
@@ -71,92 +76,112 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
         title: const Text("Service Detail"),
         backgroundColor: AppColors.lightPrimary,
         foregroundColor: AppColors.black,
+        elevation: 0,
       ),
       body: SafeArea(
         child: Column(
           children: [
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      widget.order.service?.name ?? "No Service Name",
+                      widget.service.service?.name ?? "No Service Name",
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
-                        fontSize: 20,
+                        fontSize: 22,
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: Colors.grey.shade300),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                    const SizedBox(height: 12),
+
+                    // Description Section
+                    _buildSectionCard(
+                      title: "Description",
                       child: Text(
-                        widget.order.description ?? "No Description",
-                        style: const TextStyle(fontSize: 16),
+                        widget.service.description ?? "No Description",
+                        style: const TextStyle(fontSize: 16, color: Colors.black87),
                       ),
                     ),
+                    const SizedBox(height: 12),
+
+                    // Payment Section
+                    _buildSectionCard(
+                      title: "Payment Info",
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Payment Mode: ${widget.service.payMode ?? 'N/A'}",
+                            style: const TextStyle(fontSize: 16),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            "Payment Status: ${widget.service.isPaymentDone == true ? 'Paid ✅' : 'Pending ⏳'}",
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: widget.service.isPaymentDone == true
+                                  ? Colors.green
+                                  : Colors.orange,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    if (!widget.otpFlow) ...[
+                      // Spare Parts Switch
+                      SwitchListTile(
+                        title: const Text(
+                          "Do you need Spare Parts?",
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        value: _showSpareParts,
+                        onChanged: (val) {
+                          setState(() => _showSpareParts = val);
+                          if (val) {
+                            cartController.fetchCartItems(
+                              widget.service.id ?? '',
+                              widget.service.userId ?? '',
+                            );
+                            SparePartsBottomSheet.show(
+                              context,
+                              bookingId: widget.service.id ?? '',
+                              userId: widget.service.userId ?? '',
+                            ).whenComplete(() {
+                              setState(() => _showSpareParts = false);
+                            });
+                          }
+                        },
+                      ),
+                      const SizedBox(height: 16),
+
+                      // Cart Items
+                      cartController.isLoading
+                          ? const Center(child: CircularProgressIndicator())
+                          : _buildCartItems(cartController, updateController),
+                      const SizedBox(height: 16),
+
+                      // Extra Work
+                      SwitchListTile(
+                        title: const Text(
+                          "Do you need Extra Work?",
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        value: _showExtraWork,
+                        onChanged: (val) => setState(() => _showExtraWork = val),
+                      ),
+                      if (_showExtraWork) const ExtraWorkSection(),
+                    ],
                     const SizedBox(height: 24),
 
-                    // Spare Parts Switch
-                    SwitchListTile(
-                      title: const Text(
-                        "Do you need Spare Parts?",
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      value: _showSpareParts,
-                      onChanged: (val) {
-                        setState(() => _showSpareParts = val);
-                        if (val) {
-                          cartController.fetchCartItems(
-                            widget.order.id ?? '',
-                            widget.order.userId ?? '',
-                          );
-                          SparePartsBottomSheet.show(
-                            context,
-                            bookingId: widget.order.id ?? '',
-                            userId: widget.order.userId ?? '',
-                          ).whenComplete(() {
-                            setState(() => _showSpareParts = false);
-                          });
-                        }
-                      },
+                    // User Info
+                    _buildSectionCard(
+                      title: "User Information",
+                      child: _buildUserInfo(user),
                     ),
-                    const SizedBox(height: 16),
-
-                    // Cart Items
-                    cartController.isLoading
-                        ? const Center(child: CircularProgressIndicator())
-                        : _buildCartItems(cartController, updateController),
-
-                    const SizedBox(height: 16),
-
-                    // Extra Work Switch
-                    SwitchListTile(
-                      title: const Text(
-                        "Do you need Extra Work?",
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      value: _showExtraWork,
-                      onChanged: (val) => setState(() => _showExtraWork = val),
-                    ),
-                    if (_showExtraWork) const ExtraWorkSection(),
-
-                    const SizedBox(height: 24),
-                    const Text(
-                      "User Information",
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    _buildUserInfo(user),
                   ],
                 ),
               ),
@@ -168,51 +193,87 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
     );
   }
 
-  Widget _buildUserInfo(user) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.lightPrimary.withOpacity(0.3),
-        border: Border.all(color: AppColors.primary.withOpacity(0.3)),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text("Name: ${user?.name ?? 'N/A'}"),
-          Text("Mobile: ${user?.mobile ?? 'N/A'}"),
-          Text("City: ${user?.city ?? 'N/A'}"),
-          Text("Address: ${user?.address ?? 'N/A'}"),
-          const SizedBox(height: 8),
-          Text("Created At: ${_formatDateTime(widget.order.createdAt)}"),
-        ],
+  Widget _buildSectionCard({required String title, required Widget child}) {
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      color: Colors.white,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 8),
+            child,
+          ],
+        ),
       ),
     );
   }
 
+  Widget _buildUserInfo(user) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text("Name: ${user?.name ?? 'N/A'}"),
+        Text("Mobile: ${user?.mobile ?? 'N/A'}"),
+        Text("City: ${user?.city ?? 'N/A'}"),
+        Text("Address: ${user?.address ?? 'N/A'}"),
+        const SizedBox(height: 8),
+        Text("Created At: ${_formatDateTime(widget.service.createdAt)}"),
+      ],
+    );
+  }
+
   Widget _buildCompleteButton(
-    OrderController controller,
-    CartSparePartsController cartController,
-  ) {
-    final cartItems = cartController.getCart(widget.order.id ?? '');
+      AssignedServiceController controller, CartSparePartsController cartController) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       child: ElevatedButton(
-        onPressed: () {
-          // ✅ Yaha print kar do
-          for (var item in cartItems) {
-            debugPrint("PASSING => ${item.product.name} (x${item.quantity})");
+        onPressed: () async {
+          if (widget.otpFlow) {
+            final sendOtpController =
+                Provider.of<SendOtpController>(context, listen: false);
+            final success = await sendOtpController.sendOtp(
+              widget.service.userId ?? '',
+            );
+            if (success) {
+              Fluttertoast.showToast(
+                msg: "OTP sent successfully",
+                backgroundColor: AppColors.confirmGreen,
+              );
+              OtpDialog.show(
+                context,
+                orderId: widget.service.id ?? '',
+                controller: controller,
+                order: widget.service,
+              );
+            } else {
+              Fluttertoast.showToast(
+                msg:
+                    sendOtpController.errorMessage ?? "Failed to send OTP. Try again.",
+                backgroundColor: Colors.red,
+              );
+            }
+          } else {
+            final cartItems = cartController.getCart(widget.service.id ?? '');
+            SummaryDialog.show(
+              context,
+              controller: controller,
+              order: widget.service,
+              showSpareParts: _showSpareParts,
+              showExtraWork: _showExtraWork,
+              cartItems: cartItems,
+            );
           }
-          SummaryDialog.show(
-            context,
-            controller: controller,
-            order: widget.order,
-            showSpareParts: _showSpareParts,
-            showExtraWork: _showExtraWork,
-            cartItems: cartItems, // ✅ pass karo
-          );
         },
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
@@ -228,7 +289,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
   }
 
   Widget _buildCartItems(cartController, updateController) {
-    final cartItems = cartController.getCart(widget.order.id ?? '');
+    final cartItems = cartController.getCart(widget.service.id ?? '');
     if (cartItems.isEmpty) {
       return const Text(
         "Your cart is empty",
@@ -314,19 +375,12 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                       _qtyButton(
                         icon: Icons.remove,
                         onTap: () async {
-                          if (item.quantity > 1 &&
-                              !updateController.isLoading) {
+                          if (item.quantity > 1 && !updateController.isLoading) {
                             final oldQty = item.quantity;
-
-                            // ✅ UI me turant update
                             item.quantity = oldQty - 1;
                             setState(() {});
-
-                            // 🔹 API call
-                            final success = await updateController
-                                .updateQuantity(item.id, item.quantity);
-
-                            // ❌ API fail → quantity wapas purani value
+                            final success =
+                                await updateController.updateQuantity(item.id, item.quantity);
                             if (!success) {
                               item.quantity = oldQty;
                               setState(() {});
@@ -335,8 +389,6 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                           }
                         },
                       ),
-
-                      // Quantity display
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: Text(
@@ -347,23 +399,15 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                           ),
                         ),
                       ),
-
-                      // Increase button
                       _qtyButton(
                         icon: Icons.add,
                         onTap: () async {
                           if (!updateController.isLoading) {
                             final oldQty = item.quantity;
-
-                            // ✅ UI me turant update
                             item.quantity = oldQty + 1;
                             setState(() {});
-
-                            // 🔹 API call
-                            final success = await updateController
-                                .updateQuantity(item.id, item.quantity);
-
-                            // ❌ API fail → quantity wapas purani value
+                            final success =
+                                await updateController.updateQuantity(item.id, item.quantity);
                             if (!success) {
                               item.quantity = oldQty;
                               setState(() {});
@@ -372,34 +416,19 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                           }
                         },
                       ),
-
                       IconButton(
                         icon: const Icon(
                           Icons.delete_outline,
                           color: Colors.redAccent,
                         ),
                         onPressed: () async {
-                          final cartId = item.id; // <-- Cart item ka id
-                          final success = await removeController.removeItem(
-                            cartId,
-                          );
-
+                          final success = await removeController.removeItem(item.id);
                           if (success) {
-                            // Cart ko refresh karo
-                            await Provider.of<CartSparePartsController>(
-                              context,
-                              listen: false,
-                            ).fetchCartItems(
-                              widget.order.id ?? '',
-                              widget.order.userId ?? '',
-                            );
-
+                            await Provider.of<CartSparePartsController>(context, listen: false)
+                                .fetchCartItems(widget.service.id ?? '', widget.service.userId ?? '');
                             _showToast("Item removed", bg: Colors.redAccent);
                           } else {
-                            _showToast(
-                              removeController.responseMessage,
-                              bg: Colors.orange,
-                            );
+                            _showToast(removeController.responseMessage, bg: Colors.orange);
                           }
                         },
                       ),

@@ -5,11 +5,11 @@ import '../../repositories/service repo/spare_part_addtocart_repo.dart';
 class SparePartAddToCartProvider with ChangeNotifier {
   final SparePartAddToCartRepo _repo = SparePartAddToCartRepo();
 
-  bool _isLoading = false;
+  final Map<String, bool> _loadingStates = {}; // productId -> isLoading
   String _message = '';
   AddToServiceCartResponse? _response;
 
-  bool get isLoading => _isLoading;
+  bool isLoading(String productId) => _loadingStates[productId] ?? false;
   String get message => _message;
 
   Future<bool> addToCart({
@@ -17,7 +17,7 @@ class SparePartAddToCartProvider with ChangeNotifier {
     required String bookingId,
     required String userId,
   }) async {
-    _isLoading = true;
+    _loadingStates[productId] = true;
     _message = '';
     notifyListeners();
 
@@ -33,7 +33,7 @@ class SparePartAddToCartProvider with ChangeNotifier {
       _message = "Something went wrong: $e";
       return false;
     } finally {
-      _isLoading = false;
+      _loadingStates[productId] = false;
       notifyListeners();
     }
   }

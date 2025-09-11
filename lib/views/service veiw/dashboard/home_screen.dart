@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:svr_employe/views/service%20veiw/dashboard/profile_screen.dart';
 import '../../../Constants/app_colors.dart';
-import '../../../viewmodels/delivery viewmodels/order_controller.dart';
+import '../../../viewmodels/service viewmodels/assigned_service_controller.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -16,13 +16,13 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     Future.microtask(
-      () => Provider.of<OrderController>(context, listen: false).fetchOrders(),
+      () => Provider.of<AssignedServiceController>(context, listen: false).fetchOrders(),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final controller = Provider.of<OrderController>(context);
+    final controller = Provider.of<AssignedServiceController>(context);
 
     final allOrders = controller.orders;
     final isLoading = controller.isLoading;

@@ -31,32 +31,3 @@ class CartSparePartsController extends ChangeNotifier {
     }
   }
 }
-
-
-// class CartSparePartsController extends ChangeNotifier {
-//   final _repo = CartSparepartsRepo();
-
-//   List<CartItem> cartItems = [];
-//   bool isLoading = false;
-//   String errorMessage = '';
-
-//   Future<void> fetchCartItems(String bookingId, String userId) async {
-//     isLoading = true;
-//     notifyListeners();
-
-//     try {
-//       final response = await _repo.getCartSpareParts(
-//         bookingId: bookingId,
-//         userId: userId,
-//       );
-//       cartItems = response.data;
-//       errorMessage = '';
-//     } catch (e) {
-//       cartItems = [];
-//       errorMessage = e.toString();
-//     } finally {
-//       isLoading = false;
-//       notifyListeners();
-//     }
-//   }
-// }

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:svr_employe/services/sharedpreferences_service.dart';
 import '../../../Constants/app_colors.dart';
+import '../../delivery partner view/completed_order_list.dart';
 import '../../delivery partner view/delivery_partner_home_screen.dart';
 import 'accepted_screen.dart';
 import 'complete_screen.dart';
 import 'home_screen.dart';
+import 'profile_screen.dart';
 import 'service_screen.dart';
 import '../../../constants/app_keys.dart';
 
@@ -44,8 +46,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       if (_role == "Delivery Partner") {
         _navItems = [
           _NavItem("Home", Icons.home, const DeliveryPartnerHomeScreen()),
-          _NavItem("Accepted", Icons.checklist, const AcceptedScreen()),
-          _NavItem("Completed", Icons.done_all, const CompletedScreen()),
+          _NavItem("Completed", Icons.list_alt_outlined, const CompletedOrdersScreen()),
+          _NavItem("Profile", Icons.person, const ProfileScreen()),
         ];
       } else {
         _navItems = [

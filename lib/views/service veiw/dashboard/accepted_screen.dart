@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:svr_employe/Constants/app_colors.dart';
-import '../../../models/response/service response/service_request_response.dart';
-import '../../../viewmodels/delivery viewmodels/order_controller.dart';
+import '../../../models/response/service response/assigned_service_response.dart';
+import '../../../viewmodels/service viewmodels/assigned_service_controller.dart';
 import '../../../viewmodels/verify_otp_controller.dart';
-import '../../service_detail_screen.dart';
+import '../service types/service_detail_screen.dart';
 
 class AcceptedScreen extends StatefulWidget {
   const AcceptedScreen({super.key});
@@ -19,7 +19,7 @@ class _AcceptedScreenState extends State<AcceptedScreen> {
   void initState() {
     super.initState();
     Future.microtask(
-      () => Provider.of<OrderController>(context, listen: false).fetchOrders(),
+      () => Provider.of<AssignedServiceController>(context, listen: false).fetchOrders(),
     );
   }
 
@@ -35,7 +35,7 @@ class _AcceptedScreenState extends State<AcceptedScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final orderController = Provider.of<OrderController>(context);
+    final orderController = Provider.of<AssignedServiceController>(context);
 
     final verifiedOrders = orderController.orders
         .where((order) => order.status?.toLowerCase() == 'verified')
@@ -62,14 +62,14 @@ class _AcceptedScreenState extends State<AcceptedScreen> {
               padding: const EdgeInsets.all(16),
               itemCount: verifiedOrders.length,
               itemBuilder: (context, index) {
-                final order = verifiedOrders[index];
+                final service = verifiedOrders[index];
                 return GestureDetector(
                   onTap: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
                         builder: (_) => ServiceDetailScreen(
-                          order: order,
+                          service: service,
                           // fromScreen: "AcceptedScreen",
                         ),
                       ),
@@ -89,7 +89,7 @@ class _AcceptedScreenState extends State<AcceptedScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          order.service?.name ?? "No Service Name",
+                          service.service?.name ?? "No Service Name",
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 16,
@@ -97,7 +97,7 @@ class _AcceptedScreenState extends State<AcceptedScreen> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          order.service?.description ?? "No description",
+                          service.service?.description ?? "No description",
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(color: Colors.black54),
@@ -106,12 +106,12 @@ class _AcceptedScreenState extends State<AcceptedScreen> {
                         Row(
                           children: [
                             Text(
-                              'Status: ${order.status ?? "N/A"}',
+                              'Status: ${service.status ?? "N/A"}',
                               style: const TextStyle(color: Colors.green),
                             ),
                             const Spacer(),
                             Text(
-                              _formatDateTime(order.createdAt),
+                              _formatDateTime(service.createdAt),
                               style: const TextStyle(color: Colors.grey),
                             ),
                           ],

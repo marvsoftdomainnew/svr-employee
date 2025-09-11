@@ -166,7 +166,7 @@ class _SparePartsContentState extends State<_SparePartsContent> {
   }
 }
 
-class _ProductItem extends StatelessWidget {
+class _ProductItem extends StatefulWidget {
   final SparePart product;
   final String bookingId;
   final String userId;
@@ -179,29 +179,38 @@ class _ProductItem extends StatelessWidget {
     required this.userId,
     required this.width,
     required this.cartItems,
+    super.key,
   });
 
+  @override
+  State<_ProductItem> createState() => _ProductItemState();
+}
+
+class _ProductItemState extends State<_ProductItem> {
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.of(context).size.height * 0.85;
 
     return Consumer<SparePartAddToCartProvider>(
       builder: (context, addToCartProvider, _) {
-        final isInCart = cartItems.any(
-          (item) => item.product.id == product.id,
+        final isInCart = widget.cartItems.any(
+          (item) => item.product.id == widget.product.id,
         );
-        final isLoading = addToCartProvider.isLoading;
+
+        // ✅ Har product ke liye alag loading check
+        final isLoading =
+            addToCartProvider.isLoading(widget.product.id.toString());
 
         return InkWell(
-          borderRadius: BorderRadius.circular(width * 0.04),
+          borderRadius: BorderRadius.circular(widget.width * 0.04),
           child: Container(
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(width * 0.04),
+              borderRadius: BorderRadius.circular(widget.width * 0.04),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black12,
-                  blurRadius: width * 0.02,
+                  blurRadius: widget.width * 0.02,
                   offset: const Offset(0, 4),
                 ),
               ],
@@ -211,11 +220,11 @@ class _ProductItem extends StatelessWidget {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(width * 0.04),
+                    top: Radius.circular(widget.width * 0.04),
                   ),
                   child: Image.network(
-                    product.thumbnail != null
-                        ? "${ApiConstants.imageurl}/${product.thumbnail}"
+                    widget.product.thumbnail != null
+                        ? "${ApiConstants.imageurl}/${widget.product.thumbnail}"
                         : "https://media-ik.croma.com/prod/https://media.tatacroma.com/Croma%20Assets/Small%20Appliances/Water%20Purifier/Images/212088_0_xvadqo.png?tr=w-640",
                     width: double.infinity,
                     height: 130,
@@ -223,27 +232,27 @@ class _ProductItem extends StatelessWidget {
                   ),
                 ),
                 Padding(
-                  padding: EdgeInsets.all(width * 0.025),
+                  padding: EdgeInsets.all(widget.width * 0.025),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        product.name,
+                        widget.product.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
-                          fontSize: width * 0.035,
+                          fontSize: widget.width * 0.035,
                         ),
                       ),
                       SizedBox(height: height * 0.005),
                       Text(
-                        product.description ?? '',
+                        widget.product.description ?? '',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: Colors.grey,
-                          fontSize: width * 0.03,
+                          fontSize: widget.width * 0.03,
                         ),
                       ),
                       SizedBox(height: height * 0.001),
@@ -251,29 +260,30 @@ class _ProductItem extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            "₹${product.salePrice}",
+                            "₹${widget.product.salePrice}",
                             style: TextStyle(
                               color: Colors.orange,
                               fontWeight: FontWeight.bold,
-                              fontSize: width * 0.04,
+                              fontSize: widget.width * 0.04,
                             ),
                           ),
-                          if (product.discount != "0.00" &&
-                              product.discount != "0")
+                          if (widget.product.discount != "0.00" &&
+                              widget.product.discount != "0")
                             Container(
                               padding: EdgeInsets.symmetric(
-                                horizontal: width * 0.02,
+                                horizontal: widget.width * 0.02,
                                 vertical: height * 0.003,
                               ),
                               decoration: BoxDecoration(
                                 color: Colors.green.withOpacity(0.15),
-                                borderRadius: BorderRadius.circular(width * 0.025),
+                                borderRadius:
+                                    BorderRadius.circular(widget.width * 0.025),
                               ),
                               child: Text(
-                                "Save ${product.discount}%",
+                                "Save ${widget.product.discount}%",
                                 style: TextStyle(
                                   color: Colors.green,
-                                  fontSize: width * 0.025,
+                                  fontSize: widget.width * 0.025,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -281,51 +291,59 @@ class _ProductItem extends StatelessWidget {
                         ],
                       ),
                       SizedBox(height: height * 0.01),
+
+                      /// ✅ Add to cart button with per-product loading
                       SizedBox(
                         width: double.infinity,
                         child: AnimatedSwitcher(
                           duration: const Duration(milliseconds: 300),
                           child: isInCart
                               ? OutlinedButton.icon(
-                                  key: ValueKey("cart-${product.id}"),
+                                  key: ValueKey("cart-${widget.product.id}"),
                                   onPressed: null,
                                   icon: Icon(
                                     Icons.check_circle,
                                     color: Colors.green,
-                                    size: width * 0.05,
+                                    size: widget.width * 0.05,
                                   ),
                                   label: Text(
                                     'Added',
                                     style: TextStyle(
                                       color: Colors.green,
-                                      fontSize: width * 0.035,
+                                      fontSize: widget.width * 0.035,
                                     ),
                                   ),
                                 )
                               : ElevatedButton(
-                                  key: ValueKey("add-${product.id}"),
+                                  key: ValueKey("add-${widget.product.id}"),
                                   onPressed: isLoading
                                       ? null
                                       : () async {
-                                          final success =
-                                              await Provider.of<SparePartAddToCartProvider>(
+                                          final success = await Provider.of<
+                                                  SparePartAddToCartProvider>(
                                             context,
                                             listen: false,
                                           ).addToCart(
-                                            productId: product.id.toString(),
-                                            bookingId: bookingId,
-                                            userId: userId,
+                                            productId:
+                                                widget.product.id.toString(),
+                                            bookingId: widget.bookingId,
+                                            userId: widget.userId,
                                           );
 
                                           if (success) {
-                                            await Provider.of<CartSparePartsController>(
+                                            await Provider.of<
+                                                    CartSparePartsController>(
                                               context,
                                               listen: false,
-                                            ).fetchCartItems(bookingId, userId);
+                                            ).fetchCartItems(
+                                              widget.bookingId,
+                                              widget.userId,
+                                            );
                                           }
 
                                           Fluttertoast.showToast(
-                                            msg: Provider.of<SparePartAddToCartProvider>(
+                                            msg: Provider.of<
+                                                    SparePartAddToCartProvider>(
                                               context,
                                               listen: false,
                                             ).message,
@@ -334,7 +352,8 @@ class _ProductItem extends StatelessWidget {
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: AppColors.primary,
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(width * 0.03),
+                                      borderRadius: BorderRadius.circular(
+                                          widget.width * 0.03),
                                     ),
                                   ),
                                   child: isLoading
@@ -350,7 +369,7 @@ class _ProductItem extends StatelessWidget {
                                           "Add to Cart",
                                           style: TextStyle(
                                             color: AppColors.white,
-                                            fontSize: width * 0.035,
+                                            fontSize: widget.width * 0.035,
                                           ),
                                         ),
                                 ),

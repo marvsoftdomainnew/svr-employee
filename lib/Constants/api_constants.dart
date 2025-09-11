@@ -17,5 +17,6 @@ class ApiConstants {
   static const String deliveryPickupUrl = "$baseUrl/employee/delivery/pickup";
   static const String updateCartQuantityUrl = "$baseUrl/employee/service/cart/update-quantity";
   static const String assignedDeliveriedetailsUrl = "$baseUrl/employee/delivery";
-
+  static String senddeliveryOtpUrl(String userId) => "$baseUrl/employee/service/booking/send-otp/$userId";
+  static String completedeliveryUrl(String deliveryId) => "$baseUrl/employee/delivery/complete/$deliveryId";
 }

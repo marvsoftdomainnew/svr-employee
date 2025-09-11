@@ -3,14 +3,14 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import '../../Constants/app_colors.dart';
 import '../viewmodels/verify_otp_controller.dart';
-import '../viewmodels/delivery viewmodels/order_controller.dart';
-import '../models/response/service response/service_request_response.dart';
+import '../viewmodels/service viewmodels/assigned_service_controller.dart';
+import '../models/response/service response/assigned_service_response.dart';
 
 class OtpDialog {
   static void show(
     BuildContext context, {
     required String orderId,
-    required OrderController controller,
+    required AssignedServiceController controller,
     required Data order,
   }) {
     final TextEditingController otpController = TextEditingController();

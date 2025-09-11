@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:svr_employe/Constants/app_colors.dart';
-import '../../../viewmodels/delivery viewmodels/order_controller.dart';
+import '../../../viewmodels/service viewmodels/assigned_service_controller.dart';
 
 class OrdersScreen extends StatefulWidget {
   const OrdersScreen({super.key});
@@ -16,13 +16,13 @@ class _OrdersScreenState extends State<OrdersScreen> {
   void initState() {
     super.initState();
     Future.microtask(() =>
-        Provider.of<OrderController>(context, listen: false).fetchOrders()
+        Provider.of<AssignedServiceController>(context, listen: false).fetchOrders()
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final controller = Provider.of<OrderController>(context);
+    final controller = Provider.of<AssignedServiceController>(context);
 
     return Scaffold(
       appBar: AppBar(

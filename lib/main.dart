@@ -7,18 +7,21 @@ import 'package:svr_employe/utils/thems/app_theme.dart';
 import 'package:svr_employe/viewmodels/app_state_provider.dart';
 import 'package:svr_employe/viewmodels/employee_profile_controller.dart';
 import 'package:svr_employe/viewmodels/login_provider.dart';
-import 'package:svr_employe/viewmodels/delivery%20viewmodels/order_controller.dart';
+import 'package:svr_employe/viewmodels/service%20viewmodels/assigned_service_controller.dart';
 import 'package:svr_employe/viewmodels/send_otp_controller.dart';
 import 'package:svr_employe/viewmodels/verify_otp_controller.dart';
 import 'package:svr_employe/viewmodels/delivery%20viewmodels/assigned_delivery_controller.dart';
-import 'package:svr_employe/views/service%20veiw/dashboard/dashboard_screen.dart';
 import 'Constants/app_keys.dart';
+import 'viewmodels/delivery viewmodels/assigned_delivery_details_controller.dart';
+import 'viewmodels/delivery viewmodels/delivery_compelition_controller.dart';
+import 'viewmodels/delivery viewmodels/send_deliveryotp_controller.dart';
 import 'viewmodels/service viewmodels/cart_spare_parts_controller.dart';
 import 'viewmodels/delivery viewmodels/pickup_delivery_controller.dart';
 import 'viewmodels/service viewmodels/remove_cartitem_provider.dart';
 import 'viewmodels/service viewmodels/spare_part_addtocart_controller.dart';
 import 'viewmodels/service viewmodels/spare_parts_controller.dart';
 import 'viewmodels/service viewmodels/update_quantity_controller.dart';
+import 'views/service veiw/dashboard/dashboard_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -34,7 +37,7 @@ Future<void> main() async {
       providers: [
         Provider<SharedPreferencesService>.value(value: prefsService),
         ChangeNotifierProvider<AppStateProvider>.value(value: appStateProvider),
-        ChangeNotifierProvider(create: (_) => OrderController()),
+        ChangeNotifierProvider(create: (_) => AssignedServiceController()),
         ChangeNotifierProvider(create: (_) => SendOtpController()),
         ChangeNotifierProvider(create: (_) => VerifyOtpController()),
         ChangeNotifierProvider<LoginProvider>(create: (_) => LoginProvider()),
@@ -48,6 +51,9 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => CartSparePartsController()),
         ChangeNotifierProvider(create: (_) => UpdateCartQuantityController()),
         ChangeNotifierProvider(create: (_) => RemoveCartItemController()),
+        ChangeNotifierProvider(create: (_) => DeliveryDetailsController()),
+        ChangeNotifierProvider(create: (_) => SendDeliveryotpController()),
+        ChangeNotifierProvider(create: (_) => DeliveryCompletionController()),
       ],
       child: MyApp(isLoggedIn: isLoggedIn, role: role),
     ),

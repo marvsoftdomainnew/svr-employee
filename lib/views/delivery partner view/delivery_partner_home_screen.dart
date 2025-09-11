@@ -15,12 +15,11 @@ class DeliveryPartnerHomeScreen extends StatefulWidget {
 }
 
 class _DeliveryPartnerHomeScreenState extends State<DeliveryPartnerHomeScreen> {
-  String selectedTab = "pending"; // default selected
+  String selectedTab = "pending"; 
 
   @override
   void initState() {
     super.initState();
-    // Fetch deliveries from API when screen loads
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<AssignedDeliveryController>(
         context,
@@ -157,7 +156,7 @@ class _DeliveryPartnerHomeScreenState extends State<DeliveryPartnerHomeScreen> {
                                       //   ),
                                       // ),
                                       title: Text(
-                                       "${order.order!.orderNo}",
+                                        "${order.order!.orderNo}",
                                         style: const TextStyle(
                                           fontWeight: FontWeight.bold,
                                         ),
@@ -172,7 +171,7 @@ class _DeliveryPartnerHomeScreenState extends State<DeliveryPartnerHomeScreen> {
                                           color: isPending
                                               ? Colors.orange
                                               : Colors.blue,
-                                              fontSize: 18,
+                                          fontSize: 18,
                                           fontWeight: FontWeight.bold,
                                         ),
                                       ),
@@ -182,7 +181,7 @@ class _DeliveryPartnerHomeScreenState extends State<DeliveryPartnerHomeScreen> {
                                           context,
                                           MaterialPageRoute(
                                             builder: (_) => OrderDetailsScreen(
-                                              order: order,
+                                              orderId: order.id,
                                             ),
                                           ),
                                         );

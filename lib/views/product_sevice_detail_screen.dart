@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../Constants/app_colors.dart';
+import '../../../Constants/app_colors.dart';
 
 class ProductServiceDetailScreen extends StatelessWidget {
   final String productName;

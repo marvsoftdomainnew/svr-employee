@@ -1,27 +1,22 @@
 import 'package:flutter/material.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:provider/provider.dart';
 import '../../Constants/app_colors.dart';
 import '../models/response/service response/cart_spare_part_response.dart';
-import '../viewmodels/send_otp_controller.dart';
-import '../viewmodels/delivery viewmodels/order_controller.dart';
-import '../models/response/service response/service_request_response.dart';
+import '../viewmodels/service viewmodels/assigned_service_controller.dart';
+import '../models/response/service response/assigned_service_response.dart';
+import '../views/service veiw/dashboard/billing_screen.dart';
 import '../widgets/extra_works_section.dart';
-import 'otp_dialoge.dart';
 
 class SummaryDialog {
   static void show(
     BuildContext context, {
-    required OrderController controller,
+    required AssignedServiceController controller,
     required Data order,
     required bool showSpareParts,
     required bool showExtraWork,
-    required List<CartItem> cartItems, // ✅ param use karna hai
+    required List<CartItem> cartItems,
   }) {
-    for (var item in cartItems) {
-      debugPrint("RECEIVED => ${item.product.name} (x${item.quantity})");
-    }
     final extraWorks = ExtraWorkSectionState.extraWorks;
+
     final Map<String, int> mergedItems = {};
     for (var item in cartItems) {
       final name = item.product.name;
@@ -31,6 +26,7 @@ class SummaryDialog {
         mergedItems[name] = item.quantity;
       }
     }
+
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -40,18 +36,13 @@ class SummaryDialog {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (showSpareParts) ...[
+              // Spare Parts
+              if (cartItems.isNotEmpty) ...[
                 const Text(
                   "Spare Parts:",
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
                 const SizedBox(height: 6),
-
-                if (cartItems.isEmpty) const Text("No spare parts selected"),
-
-                // cartItems ko merge karke ek map banao
-
-                // UI me mergedItems dikhao
                 ...mergedItems.entries.map((entry) {
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
@@ -60,13 +51,13 @@ class SummaryDialog {
                       children: [
                         Expanded(
                           child: Text(
-                            entry.key, // Product name
+                            entry.key,
                             style: const TextStyle(fontSize: 14),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         Text(
-                          "x${entry.value}", // Total quantity
+                          "x${entry.value}",
                           style: const TextStyle(
                             fontWeight: FontWeight.w600,
                             fontSize: 14,
@@ -76,25 +67,35 @@ class SummaryDialog {
                     ),
                   );
                 }),
-
                 const SizedBox(height: 16),
               ],
 
-              if (showExtraWork) ...[
+              // Extra Work
+              if (extraWorks.isNotEmpty) ...[
                 const Text(
                   "Extra Work:",
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
                 const SizedBox(height: 6),
-
-                if (extraWorks.isEmpty) const Text("No extra work added"),
                 ...extraWorks.map(
                   (w) => Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Text("• $w"),
                   ),
                 ),
+                const SizedBox(height: 16),
               ],
+
+              // ✅ Agar dono empty ho
+              if (cartItems.isEmpty && extraWorks.isEmpty)
+                const Text(
+                  "No spare parts or extra work selected",
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontStyle: FontStyle.italic,
+                    color: Colors.grey,
+                  ),
+                ),
             ],
           ),
         ),
@@ -108,39 +109,16 @@ class SummaryDialog {
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
             ),
-            child: const Text("Proceed"),
-            onPressed: () async {
-              Navigator.pop(ctx);
-
-              final sendOtpController = Provider.of<SendOtpController>(
+            onPressed: () {
+              Navigator.push(
                 context,
-                listen: false,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      BillingScreen(billingData: order, cartItems: cartItems),
+                ),
               );
-
-              final success = await sendOtpController.sendOtp(
-                order.userId ?? '',
-              );
-
-              if (success) {
-                Fluttertoast.showToast(
-                  msg: "OTP sent successfully",
-                  backgroundColor: AppColors.confirmGreen,
-                );
-                OtpDialog.show(
-                  context,
-                  orderId: order.id ?? '',
-                  controller: controller,
-                  order: order,
-                );
-              } else {
-                Fluttertoast.showToast(
-                  msg:
-                      sendOtpController.errorMessage ??
-                      "Failed to send OTP. Try again.",
-                  backgroundColor: Colors.red,
-                );
-              }
             },
+            child: const Text("Proceed"),
           ),
         ],
       ),

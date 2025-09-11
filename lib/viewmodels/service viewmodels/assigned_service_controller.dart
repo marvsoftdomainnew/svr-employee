@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../models/response/service response/service_request_response.dart';
+import '../../models/response/service response/assigned_service_response.dart';
 import '../../repositories/service repo/service_repository.dart';
 
-class OrderController with ChangeNotifier {
+class AssignedServiceController with ChangeNotifier {
   final ServiceRepository _repository= ServiceRepository();
 
   bool isLoading = false;

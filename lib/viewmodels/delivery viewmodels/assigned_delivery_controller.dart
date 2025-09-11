@@ -18,10 +18,17 @@ Future<void> fetchAssignedDeliveries() async {
     final response = await _repository.getAssignedDeliveries();
 
     if (response.status) {
-      // pickupAt ke hisaab se status decide karo
       deliveries = response.data.map((delivery) {
-        final computedStatus =
-            delivery.pickupAt == null ? "pending" : "picked";
+        String computedStatus;
+
+        if (delivery.deliveredAt != null) {
+          computedStatus = "delivered";
+        } else if (delivery.pickupAt != null) {
+          computedStatus = "picked";
+        } else {
+          computedStatus = "pending";
+        }
+
         return delivery.copyWith(status: computedStatus);
       }).toList();
     } else {

@@ -2,7 +2,7 @@ class AssignedDeliveryDetailResponse {
   final bool status;
   final int statusCode;
   final String message;
-  final AssignedDeliveryData data;
+  final AssignedDeliveryDetailData data;
 
   AssignedDeliveryDetailResponse({
     required this.status,
@@ -16,19 +16,34 @@ class AssignedDeliveryDetailResponse {
       status: json['status'] ?? false,
       statusCode: json['statusCode'] ?? 0,
       message: json['message'] ?? '',
-      data: AssignedDeliveryData.fromJson(json['data'] ?? {}),
+      data: AssignedDeliveryDetailData.fromJson(json['data'] ?? {}),
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'status': status,
-        'statusCode': statusCode,
-        'message': message,
-        'data': data.toJson(),
-      };
+    'status': status,
+    'statusCode': statusCode,
+    'message': message,
+    'data': data.toJson(),
+  };
+
+  /// 👉 copyWith added
+  AssignedDeliveryDetailResponse copyWith({
+    bool? status,
+    int? statusCode,
+    String? message,
+    AssignedDeliveryDetailData? data,
+  }) {
+    return AssignedDeliveryDetailResponse(
+      status: status ?? this.status,
+      statusCode: statusCode ?? this.statusCode,
+      message: message ?? this.message,
+      data: data ?? this.data,
+    );
+  }
 }
 
-class AssignedDeliveryData {
+class AssignedDeliveryDetailData {
   final String id;
   final String orderId;
   final String employeeId;
@@ -42,7 +57,7 @@ class AssignedDeliveryData {
   final String updatedAt;
   final OrderData order;
 
-  AssignedDeliveryData({
+  AssignedDeliveryDetailData({
     required this.id,
     required this.orderId,
     required this.employeeId,
@@ -57,8 +72,8 @@ class AssignedDeliveryData {
     required this.order,
   });
 
-  factory AssignedDeliveryData.fromJson(Map<String, dynamic> json) {
-    return AssignedDeliveryData(
+  factory AssignedDeliveryDetailData.fromJson(Map<String, dynamic> json) {
+    return AssignedDeliveryDetailData(
       id: json['id'] ?? '',
       orderId: json['orderId'] ?? '',
       employeeId: json['employeeId'] ?? '',
@@ -75,19 +90,50 @@ class AssignedDeliveryData {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'orderId': orderId,
-        'employeeId': employeeId,
-        'deliveryDate': deliveryDate,
-        'pickup_at': pickupAt,
-        'delivered_at': deliveredAt,
-        'cancelled_at': cancelledAt,
-        'reason': reason,
-        'status': status,
-        'created_at': createdAt,
-        'updated_at': updatedAt,
-        'order': order.toJson(),
-      };
+    'id': id,
+    'orderId': orderId,
+    'employeeId': employeeId,
+    'deliveryDate': deliveryDate,
+    'pickup_at': pickupAt,
+    'delivered_at': deliveredAt,
+    'cancelled_at': cancelledAt,
+    'reason': reason,
+    'status': status,
+    'created_at': createdAt,
+    'updated_at': updatedAt,
+    'order': order.toJson(),
+  };
+
+  /// 👉 copyWith added here
+  AssignedDeliveryDetailData copyWith({
+    String? id,
+    String? orderId,
+    String? employeeId,
+    String? deliveryDate,
+    String? pickupAt,
+    String? deliveredAt,
+    String? cancelledAt,
+    String? reason,
+    String? status,
+    String? createdAt,
+    String? updatedAt,
+    OrderData? order,
+  }) {
+    return AssignedDeliveryDetailData(
+      id: id ?? this.id,
+      orderId: orderId ?? this.orderId,
+      employeeId: employeeId ?? this.employeeId,
+      deliveryDate: deliveryDate ?? this.deliveryDate,
+      pickupAt: pickupAt ?? this.pickupAt,
+      deliveredAt: deliveredAt ?? this.deliveredAt,
+      cancelledAt: cancelledAt ?? this.cancelledAt,
+      reason: reason ?? this.reason,
+      status: status ?? this.status,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      order: order ?? this.order,
+    );
+  }
 }
 
 class OrderData {
@@ -146,22 +192,22 @@ class OrderData {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'orderNo': orderNo,
-        'rzrpayOrderId': rzrpayOrderId,
-        'orderType': orderType,
-        'userId': userId,
-        'amount': amount,
-        'payMode': payMode,
-        'isPaymentDone': isPaymentDone,
-        'cancelled_at': cancelledAt,
-        'cancelledBy': cancelledBy,
-        'reason': reason,
-        'status': status,
-        'created_at': createdAt,
-        'updated_at': updatedAt,
-        'user': user.toJson(),
-      };
+    'id': id,
+    'orderNo': orderNo,
+    'rzrpayOrderId': rzrpayOrderId,
+    'orderType': orderType,
+    'userId': userId,
+    'amount': amount,
+    'payMode': payMode,
+    'isPaymentDone': isPaymentDone,
+    'cancelled_at': cancelledAt,
+    'cancelledBy': cancelledBy,
+    'reason': reason,
+    'status': status,
+    'created_at': createdAt,
+    'updated_at': updatedAt,
+    'user': user.toJson(),
+  };
 }
 
 class UserData {
@@ -220,20 +266,20 @@ class UserData {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'email': email,
-        'mobile': mobile,
-        'city': city,
-        'buildingName': buildingName,
-        'landmark': landmark,
-        'pincode': pincode,
-        'address': address,
-        'image': image,
-        'email_verified_at': emailVerifiedAt,
-        'isProfileComplete': isProfileComplete,
-        'status': status,
-        'created_at': createdAt,
-        'updated_at': updatedAt,
-      };
+    'id': id,
+    'name': name,
+    'email': email,
+    'mobile': mobile,
+    'city': city,
+    'buildingName': buildingName,
+    'landmark': landmark,
+    'pincode': pincode,
+    'address': address,
+    'image': image,
+    'email_verified_at': emailVerifiedAt,
+    'isProfileComplete': isProfileComplete,
+    'status': status,
+    'created_at': createdAt,
+    'updated_at': updatedAt,
+  };
 }
