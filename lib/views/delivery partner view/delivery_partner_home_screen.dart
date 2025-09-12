@@ -3,8 +3,11 @@ import 'package:provider/provider.dart';
 
 import '../../Constants/app_colors.dart';
 import '../../viewmodels/delivery viewmodels/assigned_delivery_controller.dart';
+import '../../viewmodels/lead_list_controller.dart';
 import '../service veiw/dashboard/profile_screen.dart';
+import '../service veiw/leads/leads_list.dart';
 import 'delivery_partner_orderdetail_screen.dart';
+// Ensure correct path to LeadsList screen
 
 class DeliveryPartnerHomeScreen extends StatefulWidget {
   const DeliveryPartnerHomeScreen({super.key});
@@ -15,7 +18,7 @@ class DeliveryPartnerHomeScreen extends StatefulWidget {
 }
 
 class _DeliveryPartnerHomeScreenState extends State<DeliveryPartnerHomeScreen> {
-  String selectedTab = "pending"; 
+  String selectedTab = "pending";
 
   @override
   void initState() {
@@ -25,18 +28,25 @@ class _DeliveryPartnerHomeScreenState extends State<DeliveryPartnerHomeScreen> {
         context,
         listen: false,
       ).fetchAssignedDeliveries();
+      Provider.of<LeadListController>(
+        context,
+        listen: false,
+      ).fetchLeads(); // Optional: Only if needed
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<AssignedDeliveryController>(
-      builder: (context, controller, child) {
+    return Consumer2<AssignedDeliveryController, LeadListController>(
+      builder: (context, controller, leadListController, child) {
         final filteredDeliveries = controller.deliveries
             .where((d) => d.status == selectedTab)
             .toList();
 
-        // Count for cards
+        final leadCount = leadListController.leads
+            .where((o) => o.status.toLowerCase() == 'active')
+            .length;
+
         final pendingCount = controller.deliveries
             .where((d) => d.status == "pending")
             .length;
@@ -112,7 +122,24 @@ class _DeliveryPartnerHomeScreenState extends State<DeliveryPartnerHomeScreen> {
                           ],
                         ),
                       ),
-                      // const SizedBox(height: 16),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14.0,
+                          vertical: 16,
+                        ),
+                        child: _buildStatusCard(
+                          "Leads",
+                          leadCount,
+                          Icons.leaderboard_sharp,
+                          Colors.orange,
+                          () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (_) => LeadsList()),
+                            );
+                          },
+                        ),
+                      ),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Row(
@@ -144,19 +171,8 @@ class _DeliveryPartnerHomeScreenState extends State<DeliveryPartnerHomeScreen> {
                                     ),
                                     elevation: 3,
                                     child: ListTile(
-                                      // leading: CircleAvatar(
-                                      //   backgroundColor: isPending
-                                      //       ? Colors.orange.shade100
-                                      //       : Colors.blue.shade100,
-                                      //   child: Icon(
-                                      //     Icons.shopping_bag,
-                                      //     color: isPending
-                                      //         ? Colors.orange
-                                      //         : Colors.blue,
-                                      //   ),
-                                      // ),
                                       title: Text(
-                                        "${order.order!.orderNo}",
+                                        "${order.order?.orderNo}",
                                         style: const TextStyle(
                                           fontWeight: FontWeight.bold,
                                         ),
@@ -164,7 +180,6 @@ class _DeliveryPartnerHomeScreenState extends State<DeliveryPartnerHomeScreen> {
                                       subtitle: Text(
                                         "Payment: ${order.order?.payMode}\nDelivery Date: ${order.deliveryDate}",
                                       ),
-
                                       trailing: Text(
                                         isPending ? "Pending" : "Picked",
                                         style: TextStyle(
@@ -175,7 +190,6 @@ class _DeliveryPartnerHomeScreenState extends State<DeliveryPartnerHomeScreen> {
                                           fontWeight: FontWeight.bold,
                                         ),
                                       ),
-
                                       onTap: () {
                                         Navigator.push(
                                           context,
@@ -230,12 +244,71 @@ class _DeliveryPartnerHomeScreenState extends State<DeliveryPartnerHomeScreen> {
     );
   }
 
+  Widget _buildStatusCard(
+    String title,
+    int count,
+    IconData icon,
+    Color color,
+    VoidCallback onTap,
+  ) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.only(left: 10, top: 7, bottom: 7, right: 0),
+        decoration: BoxDecoration(
+          color: color.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: color.withOpacity(0.3)),
+        ),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 24,
+              backgroundColor: color.withOpacity(0.2),
+              child: Icon(icon, color: color),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
+              ),
+            ),
+            Text(
+              count.toString(),
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
+            ),
+            const SizedBox(width: 14),
+            IconButton(
+              icon: Icon(
+                Icons.arrow_forward_ios_rounded,
+                color: color,
+                size: 20,
+              ),
+              onPressed: onTap, // same action as card tap
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _countCard(String title, int count, Color color) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: color.withOpacity(0.08),
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withOpacity(0.3)),
       ),
       child: Column(
         children: [

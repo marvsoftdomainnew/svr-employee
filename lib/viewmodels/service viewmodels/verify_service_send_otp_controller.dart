@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:svr_employe/repositories/send_otp_repository.dart';
+import 'package:svr_employe/repositories/service%20repo/verify_service_send_otp_repository.dart';
 
-class SendOtpController with ChangeNotifier {
-  final SendOtpRepository _repository = SendOtpRepository();
+class VerifyServiceSendOtpController with ChangeNotifier {
+  final VerifyServiceSendOtpRepository _repository = VerifyServiceSendOtpRepository();
 
   bool isLoading = false;
   String? errorMessage;

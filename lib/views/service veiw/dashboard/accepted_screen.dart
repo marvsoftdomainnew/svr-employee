@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:svr_employe/Constants/app_colors.dart';
-import '../../../models/response/service response/assigned_service_response.dart';
 import '../../../viewmodels/service viewmodels/assigned_service_controller.dart';
-import '../../../viewmodels/verify_otp_controller.dart';
 import '../service types/service_detail_screen.dart';
 
 class AcceptedScreen extends StatefulWidget {

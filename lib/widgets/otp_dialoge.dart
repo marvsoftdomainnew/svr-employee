@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import '../../Constants/app_colors.dart';
-import '../viewmodels/verify_otp_controller.dart';
 import '../viewmodels/service viewmodels/assigned_service_controller.dart';
 import '../models/response/service response/assigned_service_response.dart';
+import '../viewmodels/service viewmodels/verify_service_verify_otp_controller.dart';
 
 class OtpDialog {
   static void show(
@@ -55,7 +55,7 @@ class OtpDialog {
                   return;
                 }
 
-                final verifyOtpController = Provider.of<VerifyOtpController>(
+                final verifyOtpController = Provider.of<VerifyServiceVerifyOtpController>(
                   context,
                   listen: false,
                 );

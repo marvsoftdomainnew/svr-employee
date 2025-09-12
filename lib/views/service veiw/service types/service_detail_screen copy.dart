@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../../Constants/app_colors.dart';
 import '../../../viewmodels/service viewmodels/assigned_service_controller.dart';
 import '../../../models/response/service response/assigned_service_response.dart';
-import '../../../viewmodels/send_otp_controller.dart';
+import '../../../viewmodels/service viewmodels/verify_service_send_otp_controller.dart';
 import '../../../viewmodels/service viewmodels/cart_spare_parts_controller.dart';
 import '../../../viewmodels/service viewmodels/remove_cartitem_provider.dart';
 import '../../../viewmodels/service viewmodels/update_quantity_controller.dart';
@@ -241,7 +241,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
         onPressed: () async {
           if (widget.otpFlow) {
             final sendOtpController =
-                Provider.of<SendOtpController>(context, listen: false);
+                Provider.of<VerifyServiceSendOtpController>(context, listen: false);
             final success = await sendOtpController.sendOtp(
               widget.service.userId ?? '',
             );

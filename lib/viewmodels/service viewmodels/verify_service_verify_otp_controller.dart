@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
-import 'package:svr_employe/repositories/verify_otp_repository.dart';
 
-class VerifyOtpController with ChangeNotifier {
-  final VerifyOtpRepository _repository = VerifyOtpRepository();
+import '../../repositories/service repo/verify_service_verify_otp_repository.dart';
+
+class VerifyServiceVerifyOtpController with ChangeNotifier {
+  final VerifyServiceVerifyOtpRepository _repository = VerifyServiceVerifyOtpRepository();
 
   bool isLoading = false;
   String? errorMessage;

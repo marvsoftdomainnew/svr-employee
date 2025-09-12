@@ -1,18 +1,18 @@
-class SendOtpResponse {
+class VerifyServiceSendOtpResponse {
   final bool? status;
   final int? statusCode;
   final String? message;
   final OtpData? data;
 
-  SendOtpResponse({
+  VerifyServiceSendOtpResponse({
     this.status,
     this.statusCode,
     this.message,
     this.data,
   });
 
-  factory SendOtpResponse.fromJson(Map<String, dynamic> json) {
-    return SendOtpResponse(
+  factory VerifyServiceSendOtpResponse.fromJson(Map<String, dynamic> json) {
+    return VerifyServiceSendOtpResponse(
       status: json['status'] as bool?,
       statusCode: json['statusCode'] as int?,
       message: json['message'] as String?,

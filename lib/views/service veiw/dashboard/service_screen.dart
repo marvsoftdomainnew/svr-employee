@@ -46,7 +46,6 @@ class _ServiceScreenState extends State<ServiceScreen> {
           "Services",
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
-        centerTitle: true,
         backgroundColor: AppColors.lightPrimary,
         foregroundColor: AppColors.black,
         automaticallyImplyLeading: false,

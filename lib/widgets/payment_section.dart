@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../Constants/app_colors.dart';
 import '../models/response/service response/cart_spare_part_response.dart';
 
-class PaymentSection extends StatefulWidget {
+   class PaymentSection extends StatefulWidget {
   final double totalAmount;
   final double originalTotal;
   final List<CartItem> cartItems;
@@ -23,76 +23,77 @@ class _PaymentSectionState extends State<PaymentSection> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        // 🔹 Payment Mode Selector
-        Container(
-          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: Colors.grey.shade200,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Row(
-            children: [
-              _paymentOption("Pay on Delivery", "cod"),
-              _paymentOption("Online Payment", "online"),
-            ],
-          ),
+    return SafeArea(   // ✅ iPhone notch / Android bottom nav safe zone
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          boxShadow: [BoxShadow(blurRadius: 4, color: Colors.black12)],
         ),
-
-        // 🔹 Bottom Button
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            boxShadow: [BoxShadow(blurRadius: 4, color: Colors.black12)],
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        child: Column(
+          mainAxisSize: MainAxisSize.min, // ✅ shrink content
+          children: [
+            // 🔹 Payment Mode Selector
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: Colors.grey.shade200,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
                 children: [
-                  Text(
-                    "₹${widget.totalAmount.toStringAsFixed(2)}",
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Text(
-                    "₹${widget.originalTotal.toStringAsFixed(2)}",
-                    style: const TextStyle(
-                      fontSize: 12,
-                      decoration: TextDecoration.lineThrough,
-                      color: Colors.grey,
-                    ),
-                  ),
+                  _paymentOption("Pay on Delivery", "cod"),
+                  _paymentOption("Online Payment", "online"),
                 ],
               ),
-              ElevatedButton(
-                onPressed: () {
-                  // 🔹 Here you can handle navigation or callback
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        selectedMode == "online"
-                            ? "Online Payment Selected"
-                            : "Cash on Delivery Selected",
+            ),
+            const SizedBox(height: 10),
+
+            // 🔹 Bottom Button + Total
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "₹${widget.totalAmount.toStringAsFixed(2)}",
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                  );
-                },
-                child: Text(
-                  selectedMode == "online" ? "Pay Now" : "Place Order",
+                    Text(
+                      "₹${widget.originalTotal.toStringAsFixed(2)}",
+                      style: const TextStyle(
+                        fontSize: 12,
+                        decoration: TextDecoration.lineThrough,
+                        color: Colors.grey,
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            ],
-          ),
+                ElevatedButton(
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          selectedMode == "online"
+                              ? "Online Payment Selected"
+                              : "Cash on Delivery Selected",
+                        ),
+                      ),
+                    );
+                  },
+                  child: Text(
+                    selectedMode == "online" ? "Pay Now" : "Place Order",
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 

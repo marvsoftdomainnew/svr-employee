@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../../Constants/app_colors.dart';
 import '../../../models/response/service response/assigned_service_response.dart';
 import '../../../viewmodels/service viewmodels/assigned_service_controller.dart';
-import '../../../viewmodels/send_otp_controller.dart';
+import '../../../viewmodels/service viewmodels/verify_service_send_otp_controller.dart';
 import '../../../viewmodels/service viewmodels/cart_spare_parts_controller.dart';
 import '../../../viewmodels/service viewmodels/remove_cartitem_provider.dart';
 import '../../../viewmodels/service viewmodels/update_quantity_controller.dart';
@@ -119,7 +119,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            "Payment Status: ${widget.service.isPaymentDone == 1 ? 'Paid' : 'Pending'}",
+                            "Payment Status: ${widget.service.isPaymentDone == 0 ? 'Paid' : 'Pending'}",
                             style: TextStyle(
                               fontSize: 16,
                               color: widget.service.isPaymentDone == 1
@@ -272,8 +272,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
       child: ElevatedButton(
         onPressed: () async {
           if (widget.otpFlow) {
-            // ✅ OTP Flow
-            final sendOtpController = Provider.of<SendOtpController>(
+            final sendOtpController = Provider.of<VerifyServiceSendOtpController>(
               context,
               listen: false,
             );

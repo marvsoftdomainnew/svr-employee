@@ -1,16 +1,16 @@
-class VerifyOtpResponse {
+class VerifyServiceVerifyOtpResponse {
   final bool? status;
   final int? statusCode;
   final String? message;
 
-  VerifyOtpResponse({
+  VerifyServiceVerifyOtpResponse({
     this.status,
     this.statusCode,
     this.message,
   });
 
-  factory VerifyOtpResponse.fromJson(Map<String, dynamic> json) {
-    return VerifyOtpResponse(
+  factory VerifyServiceVerifyOtpResponse.fromJson(Map<String, dynamic> json) {
+    return VerifyServiceVerifyOtpResponse(
       status: json['status'] as bool?,
       statusCode: json['statusCode'] as int?,
       message: json['message'] as String?,
