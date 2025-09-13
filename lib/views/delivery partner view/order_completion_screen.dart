@@ -126,7 +126,6 @@ class _OrderCompletionScreenState extends State<OrderCompletionScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 🟢 Order Summary Card
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(20),
@@ -237,7 +236,6 @@ class _OrderCompletionScreenState extends State<OrderCompletionScreen> {
             ],
             const SizedBox(height: 30),
 
-            // 🟢 Payment Selection
             if (order.order.isPaymentDone != 1) ...[
               const Text(
                 "Select Payment Method",
@@ -334,7 +332,6 @@ class _OrderCompletionScreenState extends State<OrderCompletionScreen> {
                       return;
                     }
 
-                    // Show OTP dialog & call API inside it
                     await _showOtpDialog(order.id, order.order.user.mobile);
 
                     _key.currentState?.reset();

@@ -29,6 +29,9 @@ class ApiConstants {
       "$baseUrl/employee/delivery/complete/$deliveryId";
   static String completeserviceUrl(String id) =>
       "$baseUrl/employee/service/complete-booking/$id";
-  static const String leadgenrationUrl = "$baseUrl/employee/offline-lead/create";
+  static const String leadgenrationUrl =
+      "$baseUrl/employee/offline-lead/create";
   static const String leadlistUrl = "$baseUrl/employee/offline-lead";
+  static const String registerWarrantyUrl =
+      "$baseUrl/employee/delivery/warranty-registration";
 }
