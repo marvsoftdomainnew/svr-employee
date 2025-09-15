@@ -6,6 +6,7 @@ import '../../Constants/app_colors.dart';
 import '../../models/request/delivery request/delivery_compelition_request.dart';
 import '../../models/response/delivery reponse/assigned_delivery_details_response.dart';
 import '../../viewmodels/delivery viewmodels/delivery_compelition_controller.dart';
+import 'warenty_form.dart';
 // show AssignedDeliveryDetailData;
 
 class OrderCompletionScreen extends StatefulWidget {
@@ -71,7 +72,14 @@ class _OrderCompletionScreenState extends State<OrderCompletionScreen> {
                         ),
                       ),
                     );
-                    Navigator.pop(context); // go back after success
+                    print("error $success");
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => WarrantyFormScreen(order: widget.order),
+                        // 👆 order object pass karo jo aapke paas ho
+                      ),
+                    );
                   } else {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(

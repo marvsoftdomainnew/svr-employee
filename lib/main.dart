@@ -14,15 +14,18 @@ import 'package:svr_employe/viewmodels/service%20viewmodels/complete_service_con
 import 'package:svr_employe/viewmodels/service%20viewmodels/verify_service_verify_otp_controller.dart';
 import 'package:svr_employe/viewmodels/delivery%20viewmodels/assigned_delivery_controller.dart';
 import 'Constants/app_keys.dart';
+import 'repositories/service repo/service_placeorder_repo.dart';
 import 'viewmodels/delivery viewmodels/assigned_delivery_details_controller.dart';
 import 'viewmodels/delivery viewmodels/delivery_compelition_controller.dart';
 import 'viewmodels/delivery viewmodels/send_deliveryotp_controller.dart';
 import 'viewmodels/create_lead_controller.dart';
+import 'viewmodels/delivery viewmodels/warretny_registration_controller.dart';
 import 'viewmodels/lead_detail_controller.dart';
 import 'viewmodels/lead_list_controller.dart';
 import 'viewmodels/service viewmodels/cart_spare_parts_controller.dart';
 import 'viewmodels/delivery viewmodels/pickup_delivery_controller.dart';
 import 'viewmodels/service viewmodels/remove_cartitem_provider.dart';
+import 'viewmodels/service viewmodels/service_placeorder_controller.dart';
 import 'viewmodels/service viewmodels/spare_part_addtocart_controller.dart';
 import 'viewmodels/service viewmodels/spare_parts_controller.dart';
 import 'viewmodels/service viewmodels/update_quantity_controller.dart';
@@ -53,7 +56,9 @@ Future<void> main() async {
         ChangeNotifierProvider<AppStateProvider>.value(value: appStateProvider),
         ChangeNotifierProvider(create: (_) => AssignedServiceController()),
         ChangeNotifierProvider(create: (_) => VerifyServiceSendOtpController()),
-        ChangeNotifierProvider(create: (_) => VerifyServiceVerifyOtpController()),
+        ChangeNotifierProvider(
+          create: (_) => VerifyServiceVerifyOtpController(),
+        ),
         ChangeNotifierProvider<LoginProvider>(create: (_) => LoginProvider()),
         ChangeNotifierProvider(
           create: (_) => ProfileProvider()..fetchProfile(),
@@ -73,7 +78,11 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => CreateLeadController()),
         ChangeNotifierProvider(create: (_) => LeadListController()),
         ChangeNotifierProvider(create: (_) => LeadDetailController()),
-
+        ChangeNotifierProvider(create: (_) => WarrantyRegistrationProvider()),
+        ChangeNotifierProvider(
+          create: (_) =>
+              ServicePlaceOrderController(ServicePlaceOrderRepository()),
+        ),
       ],
       child: MyApp(isLoggedIn: isLoggedIn, role: role),
     ),

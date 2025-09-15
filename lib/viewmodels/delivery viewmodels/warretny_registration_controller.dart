@@ -14,8 +14,9 @@ class WarrantyRegistrationProvider with ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   WarentyRegistrationResponse? get response => _response;
-
-  Future<void> registerWarranty(WarrentyRegistrationRequest request) async {
+  Future<WarentyRegistrationResponse?> registerWarranty(
+    WarrentyRegistrationRequest request,
+  ) async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
@@ -23,8 +24,10 @@ class WarrantyRegistrationProvider with ChangeNotifier {
     try {
       final result = await _repository.registerWarranty(request);
       _response = result;
+      return result; // 👈 response return karo
     } catch (e) {
       _errorMessage = e.toString();
+      return null; // 👈 agar error aaya to null
     } finally {
       _isLoading = false;
       notifyListeners();

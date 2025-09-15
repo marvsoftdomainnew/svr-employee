@@ -96,37 +96,52 @@ void _setupAnimations() {
   Widget build(BuildContext context) {
     final loginProvider = Provider.of<LoginProvider>(context);
 
-    return OrientationLock(child: Scaffold(body: _buildBody(loginProvider)));
+return OrientationLock(
+  child: Scaffold(
+    resizeToAvoidBottomInset: true, // 🔹 Allows scrolling when keyboard opens
+    body: _buildBody(loginProvider),
+  ),
+);
   }
+Widget _buildBody(LoginProvider loginProvider) {
+  return Stack(
+    children: [
+      // Background image + gradient
+      buildBackground(),
 
-  Widget _buildBody(LoginProvider loginProvider) {
-    return Stack(
-      children: [
-        // 🔹 Background image + gradient (status bar ke niche tak)
-        buildBackground(),
-
-        // 🔹 Foreground content (SafeArea ke andar)
-        SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
-            child: AnimatedBuilder(
-              animation: _animationController,
-              builder: (context, child) {
-                return FadeTransition(
-                  opacity: _fadeAnimation,
-                  child: SlideTransition(
-                    position: _slideAnimation,
-                    child: _buildContent(loginProvider),
+      // Foreground content
+      SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+          physics: const BouncingScrollPhysics(),
+          child: AnimatedBuilder(
+            animation: _animationController,
+            builder: (context, child) {
+              return FadeTransition(
+                opacity: _fadeAnimation,
+                child: SlideTransition(
+                  position: _slideAnimation,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min, // Important for scrolling
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      const SizedBox(height: 40),
+                      _buildHeader(),
+                      const SizedBox(height: 50),
+                      _buildLoginCard(loginProvider),
+                    ],
                   ),
-                );
-              },
-            ),
+                ),
+              );
+            },
           ),
         ),
-      ],
-    );
-  }
+      ),
+    ],
+  );
+}
 
+  
   /// 🔹 Reusable background widget
   Widget buildBackground() {
     return Container(

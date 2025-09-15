@@ -202,7 +202,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
 
   Widget _buildContent(dynamic delivery) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(top: 100, left: 20, right: 20, bottom: 20),
+      padding: const EdgeInsets.only(top: 100, left: 20, right: 20, bottom: 70),
       child: Column(
         children: [
           _buildStatusTimeline(delivery.status),

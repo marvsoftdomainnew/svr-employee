@@ -1,17 +1,27 @@
 import 'package:flutter/material.dart';
-import '../../Constants/app_colors.dart';
-import '../models/response/service response/cart_spare_part_response.dart';
+import 'package:provider/provider.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
-   class PaymentSection extends StatefulWidget {
+import '../../Constants/app_colors.dart';
+import '../../models/response/service response/cart_spare_part_response.dart';
+import '../../viewmodels/service viewmodels/complete_service_controller.dart';
+import '../../viewmodels/service viewmodels/service_placeorder_controller.dart';
+import '../../models/request/service request/service_placeorder_request.dart';
+
+class PaymentSection extends StatefulWidget {
   final double totalAmount;
   final double originalTotal;
   final List<CartItem> cartItems;
+  final String userId;
+  final String serviceId;
 
   const PaymentSection({
     super.key,
     required this.totalAmount,
     required this.originalTotal,
     required this.cartItems,
+    required this.userId,
+    required this.serviceId,
   });
 
   @override
@@ -19,90 +29,194 @@ import '../models/response/service response/cart_spare_part_response.dart';
 }
 
 class _PaymentSectionState extends State<PaymentSection> {
-  String selectedMode = "cod"; // default COD
+  String selectedMode = "cod"; // Default COD
+
+  String _generateUPIQR(double amount) {
+    return "upi://pay"
+        "?pa=9454310605-2@ybl"
+        "&pn=YourBusinessName"
+        "&am=$amount"
+        "&cu=INR"
+        "&tn=Service+Payment";
+  }
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(   // ✅ iPhone notch / Android bottom nav safe zone
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          boxShadow: [BoxShadow(blurRadius: 4, color: Colors.black12)],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min, // ✅ shrink content
-          children: [
-            // 🔹 Payment Mode Selector
-            Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: Colors.grey.shade200,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  _paymentOption("Pay on Delivery", "cod"),
-                  _paymentOption("Online Payment", "online"),
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
+    return Consumer2<ServicePlaceOrderController, CompleteServiceController>(
+      builder: (context, placeOrderController, completeController, _) {
+        bool isLoading = placeOrderController.isLoading || completeController.isLoading;
 
-            // 🔹 Bottom Button + Total
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        return SafeArea(
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              boxShadow: [BoxShadow(blurRadius: 4, color: Colors.black12)],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                // 🔹 Payment Mode Selector
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade200,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      _paymentOption("Pay on Delivery", "cod"),
+                      if (widget.cartItems.isNotEmpty) // Online only if cart has items
+                        _paymentOption("Online Payment", "online"),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+
+                // 🔹 Total + Button
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      "₹${widget.totalAmount.toStringAsFixed(2)}",
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "₹${widget.totalAmount.toStringAsFixed(2)}",
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
+                          "₹${widget.originalTotal.toStringAsFixed(2)}",
+                          style: const TextStyle(
+                            fontSize: 12,
+                            decoration: TextDecoration.lineThrough,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      ],
                     ),
-                    Text(
-                      "₹${widget.originalTotal.toStringAsFixed(2)}",
-                      style: const TextStyle(
-                        fontSize: 12,
-                        decoration: TextDecoration.lineThrough,
-                        color: Colors.grey,
-                      ),
+                    ElevatedButton(
+                      onPressed: isLoading
+                          ? null
+                          : () async {
+                              if (selectedMode == "online") {
+                                // 🔹 Online QR Payment
+                                showDialog(
+                                  context: context,
+                                  builder: (_) => AlertDialog(
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    title: const Text("Scan to Pay"),
+                                    content: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        QrImageView(
+                                          data: _generateUPIQR(widget.totalAmount),
+                                          size: 220,
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Text(
+                                          "Amount: ₹${widget.totalAmount.toStringAsFixed(2)}",
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 16,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () => Navigator.pop(context),
+                                        child: const Text("Close"),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              } else {
+                                // 🔹 COD / Cash Logic
+                                if (widget.cartItems.isEmpty) {
+                                  // ✅ Cart empty → only complete service
+                                  await completeController.completeService(widget.serviceId);
+                                  if (completeController.response?.status == true) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(content: Text(completeController.response!.message)),
+                                    );
+                                    Navigator.pushNamedAndRemoveUntil(
+                                        context, '/dashboard', (route) => false);
+                                  } else {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                          content: Text(completeController.errorMessage ??
+                                              "Service completion failed")),
+                                    );
+                                  }
+                                } else {
+                                  // ✅ Cart has items → place order first
+                                  await placeOrderController.placeOrder(
+                                    ServicePlaceorderRequest(
+                                      paymentMode: selectedMode,
+                                      userId: widget.userId,
+                                    ),
+                                    widget.serviceId,
+                                  );
+
+                                  if (placeOrderController.response?.status == true) {
+                                    // ✅ Place order successful → complete service
+                                    await completeController.completeService(widget.serviceId);
+
+                                    if (completeController.response?.status == true) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                            content: Text(
+                                                "Order placed & Service completed ✅")),
+                                      );
+                                      Navigator.pushNamedAndRemoveUntil(
+                                          context, '/dashboard', (route) => false);
+                                    } else {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                              "Order placed, but service failed ❌"),
+                                        ),
+                                      );
+                                    }
+                                  } else {
+                                    // ❌ Place order failed
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(placeOrderController.errorMessage ??
+                                            "Order failed ❌"),
+                                      ),
+                                    );
+                                  }
+                                }
+                              }
+                            },
+                      child: isLoading
+                          ? const CircularProgressIndicator(color: Colors.white)
+                          : Text(selectedMode == "online" ? "Pay Now" : "Place Order"),
                     ),
                   ],
                 ),
-                ElevatedButton(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          selectedMode == "online"
-                              ? "Online Payment Selected"
-                              : "Cash on Delivery Selected",
-                        ),
-                      ),
-                    );
-                  },
-                  child: Text(
-                    selectedMode == "online" ? "Pay Now" : "Place Order",
-                  ),
-                ),
               ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
-  // 🔹 Payment Mode Option Widget
   Widget _paymentOption(String label, String mode) {
     final bool isSelected = selectedMode == mode;
     return Expanded(
       child: GestureDetector(
-        onTap: () => setState(() => selectedMode = mode),
+        onTap: () {
+          if (mode == "online" && widget.cartItems.isEmpty) return; // Disable online if cart empty
+          setState(() => selectedMode = mode);
+        },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 250),
           padding: const EdgeInsets.symmetric(vertical: 12),

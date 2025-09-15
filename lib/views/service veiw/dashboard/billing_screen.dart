@@ -85,7 +85,7 @@ class BillingScreen extends StatelessWidget {
                 children: [
                   Text("Payment Mode: ${billingData.payMode ?? 'N/A'}"),
                   Text(
-                    "Payment Status: ${billingData.isPaymentDone == 0 ? 'Paid ✅' : 'Pending ⏳'}",
+                    "Payment Status: ${billingData.isPaymentDone == 1 ? 'Paid ✅' : 'Pending ⏳'}",
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
                       color: billingData.isPaymentDone == 1
@@ -157,8 +157,8 @@ class BillingScreen extends StatelessWidget {
         ),
       ),
 
-      // ✅ Bottom Button
-      bottomNavigationBar: (totalAmount == 0)
+      bottomNavigationBar:
+          (billingData.isPaymentDone == 1 && sparePartsAmount == 0)
           ? SafeArea(
               child: Padding(
                 padding: const EdgeInsets.all(12),
@@ -168,13 +168,12 @@ class BillingScreen extends StatelessWidget {
                       style: ElevatedButton.styleFrom(
                         minimumSize: const Size(double.infinity, 48),
                         backgroundColor: AppColors.primary,
-                        foregroundColor: AppColors.white,
+                        foregroundColor: Colors.white,
                       ),
                       onPressed: controller.isLoading
                           ? null
                           : () async {
                               await controller.completeService(billingData.id!);
-
                               if (controller.response != null &&
                                   controller.response!.status) {
                                 ScaffoldMessenger.of(context).showSnackBar(
@@ -182,14 +181,11 @@ class BillingScreen extends StatelessWidget {
                                     content: Text(controller.response!.message),
                                   ),
                                 );
-                                Future.delayed(const Duration(seconds: 0), () {
-                                  Navigator.pushNamedAndRemoveUntil(
-                                    context,
-                                    '/dashboard',
-                                    (route) =>
-                                        false, // puri stack clear karne ke liye
-                                  );
-                                });
+                                Navigator.pushNamedAndRemoveUntil(
+                                  context,
+                                  '/dashboard',
+                                  (route) => false,
+                                );
                               } else {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
@@ -210,9 +206,11 @@ class BillingScreen extends StatelessWidget {
               ),
             )
           : PaymentSection(
-              totalAmount: totalAmount,
-              originalTotal: totalAmount,
+              totalAmount: serviceAmount + sparePartsAmount,
+              originalTotal: serviceAmount + sparePartsAmount,
               cartItems: cartItems,
+              userId: billingData.user?.id ?? '',
+              serviceId: billingData.id ?? '',
             ),
     );
   }
