@@ -96,7 +96,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     if (error != null) ...[
                       Text(
-                        error!,
+                        error,
                         style: const TextStyle(color: Colors.red, fontSize: 16),
                       ),
                       const SizedBox(height: 20),

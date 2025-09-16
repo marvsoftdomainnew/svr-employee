@@ -119,7 +119,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            "Payment Status: ${widget.service.isPaymentDone == 0 ? 'Paid' : 'Pending'}",
+                            "Payment Status: ${widget.service.isPaymentDone == 1 ? 'Paid' : 'Pending'}",
                             style: TextStyle(
                               fontSize: 16,
                               color: widget.service.isPaymentDone == 1

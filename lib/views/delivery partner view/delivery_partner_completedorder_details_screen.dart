@@ -95,7 +95,7 @@ class _DeliveryPartnerCompletedorderScreenState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "Order No: ${delivery.order?.orderNo ?? "-"}",
+                          "Order No: ${delivery.order.orderNo}",
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 18,
@@ -107,18 +107,18 @@ class _DeliveryPartnerCompletedorderScreenState
                           leading:
                               const Icon(Icons.person, color: Colors.blue),
                           title: Text(
-                              "Customer: ${delivery.order?.user?.name ?? "-"}"),
+                              "Customer: ${delivery.order.user.name}"),
                           subtitle: Text(
-                              "Phone: ${delivery.order?.user?.mobile ?? "-"}"),
+                              "Phone: ${delivery.order.user.mobile}"),
                         ),
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: const Icon(Icons.location_on,
                               color: Colors.red),
                           title: Text(
-                              "Delivery Address: ${delivery.order?.user?.address ?? "-"}"),
+                              "Delivery Address: ${delivery.order.user.address}"),
                           subtitle: Text(
-                              "${delivery.order?.user?.city ?? ""}, ${delivery.order?.user?.pincode ?? ""}"),
+                              "${delivery.order.user.city}, ${delivery.order.user.pincode}"),
                         ),
                         ListTile(
                           contentPadding: EdgeInsets.zero,
@@ -126,7 +126,7 @@ class _DeliveryPartnerCompletedorderScreenState
                               color: Colors.purple),
                           title: const Text("Payment Mode"),
                           subtitle: Text(
-                              delivery.order.payMode ?? "Not Available"),
+                              delivery.order.payMode),
                         ),
                         ListTile(
                           contentPadding: EdgeInsets.zero,
@@ -134,7 +134,7 @@ class _DeliveryPartnerCompletedorderScreenState
                               color: Colors.green),
                           title: const Text("Amount"),
                           subtitle: Text(
-                              "${delivery.order.amount ?? "0"} ₹"),
+                              "${delivery.order.amount} ₹"),
                         ),
                         ListTile(
                           contentPadding: EdgeInsets.zero,
@@ -191,7 +191,7 @@ class _DeliveryPartnerCompletedorderScreenState
                           color: Colors.green.shade600, size: 50),
                       const SizedBox(height: 10),
                       const Text(
-                        "Order Delivered Successfully 🎉",
+                        "Order Delivered Successfully",
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,

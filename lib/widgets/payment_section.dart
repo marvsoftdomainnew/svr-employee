@@ -29,7 +29,7 @@ class PaymentSection extends StatefulWidget {
 }
 
 class _PaymentSectionState extends State<PaymentSection> {
-  String selectedMode = "cod"; // Default COD
+  String selectedMode = "cash"; 
 
   String _generateUPIQR(double amount) {
     return "upi://pay"
@@ -65,8 +65,8 @@ class _PaymentSectionState extends State<PaymentSection> {
                   ),
                   child: Row(
                     children: [
-                      _paymentOption("Pay on Delivery", "cod"),
-                      if (widget.cartItems.isNotEmpty) // Online only if cart has items
+                      _paymentOption("Pay on Delivery", "cash"),
+                      if (widget.cartItems.isNotEmpty) 
                         _paymentOption("Online Payment", "online"),
                     ],
                   ),
@@ -136,9 +136,7 @@ class _PaymentSectionState extends State<PaymentSection> {
                                   ),
                                 );
                               } else {
-                                // 🔹 COD / Cash Logic
                                 if (widget.cartItems.isEmpty) {
-                                  // ✅ Cart empty → only complete service
                                   await completeController.completeService(widget.serviceId);
                                   if (completeController.response?.status == true) {
                                     ScaffoldMessenger.of(context).showSnackBar(

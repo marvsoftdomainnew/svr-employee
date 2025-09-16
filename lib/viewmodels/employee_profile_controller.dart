@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:svr_employe/Constants/app_keys.dart';
 import 'package:svr_employe/models/response/profile_response.dart';
 import 'package:svr_employe/repositories/user_profile_repository.dart';
 import 'package:svr_employe/roots/app_routes.dart';
@@ -44,6 +43,12 @@ class ProfileProvider with ChangeNotifier {
   Future<void> logout(BuildContext context) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
+
+    // 🟢 RESET in-memory data
+    _profile = null;
+    _errorMessage = '';
+    notifyListeners();
+
     Navigator.pushNamedAndRemoveUntil(
       context,
       AppRoutes.login,

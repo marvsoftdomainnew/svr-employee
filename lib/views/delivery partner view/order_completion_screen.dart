@@ -267,7 +267,7 @@ class _OrderCompletionScreenState extends State<OrderCompletionScreen> {
                         ),
                         child: Center(
                           child: Text(
-                            "💵 Cash",
+                            "Cash",
                             style: TextStyle(
                               color: selectedPayment == "Cash"
                                   ? Colors.white
@@ -295,7 +295,7 @@ class _OrderCompletionScreenState extends State<OrderCompletionScreen> {
                         ),
                         child: Center(
                           child: Text(
-                            "🌐 Online",
+                            "Online",
                             style: TextStyle(
                               color: selectedPayment == "Online"
                                   ? Colors.white
@@ -333,7 +333,7 @@ class _OrderCompletionScreenState extends State<OrderCompletionScreen> {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
                           content: Text(
-                            "⚠️ Please select payment method first",
+                            "Please select payment method first",
                           ),
                         ),
                       );

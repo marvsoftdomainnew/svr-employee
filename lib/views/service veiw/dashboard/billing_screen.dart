@@ -22,22 +22,19 @@ class BillingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final extraWorks = ExtraWorkSectionState.extraWorks;
 
-    // ✅ Service amount (from API)
     final serviceAmount = double.tryParse(billingData.amount ?? "0") ?? 0.0;
 
-    // ✅ Spare parts total (only paid ones)
     final sparePartsAmount = cartItems.fold<double>(0.0, (sum, item) {
-      final price = double.tryParse(item.product.salePrice ?? "0") ?? 0.0;
+      final price = double.tryParse(item.product.salePrice) ?? 0.0;
       return sum + (price > 0 ? price * item.quantity : 0.0);
     });
 
-    // ✅ Final total according to payment status
     double totalAmount;
     if (billingData.isPaymentDone == 0) {
-      totalAmount = sparePartsAmount; // Service already paid → only spare parts
+      totalAmount = sparePartsAmount;
     } else {
       totalAmount =
-          serviceAmount + sparePartsAmount; // Pending → service + parts
+          serviceAmount + sparePartsAmount; 
     }
 
     return Scaffold(
@@ -104,9 +101,9 @@ class BillingScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: cartItems.map((item) {
-                    final name = item.product.name ?? "Unnamed Item";
+                    final name = item.product.name ;
                     final price =
-                        double.tryParse(item.product.salePrice ?? "0") ?? 0.0;
+                        double.tryParse(item.product.salePrice) ?? 0.0;
                     final qty = item.quantity;
                     final total = price * qty;
 
