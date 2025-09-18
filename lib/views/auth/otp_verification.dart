@@ -40,15 +40,6 @@ class _OtpVerificationScreenState extends State<OtpVerification> {
   Future<void> _initializePreferencesService() async {
     preferencesService = await SharedPreferencesService.getInstance();
   }
-  // void _initializeArguments() {
-  //   final args = Get.arguments as Map<String, dynamic>? ?? {};
-  //   token = args['token'];
-  //   isFromChangePassword = args['isFromChangePassword'] ?? false;
-  //   newPassword = args['NewPassword'];
-  //   isFromAdharVerify = args['isFromAdharVerify'] ?? false;
-  //   clientId = args['client_id'];
-  //   aadharNumber = args['aadhar_number'];
-  // }
 
   void _setSystemUIOverlayStyle() {
     SystemChrome.setSystemUIOverlayStyle(
@@ -242,43 +233,4 @@ class _OtpVerificationScreenState extends State<OtpVerification> {
       isVerifyButtonEnabled = _otpController.text.length == 6;
     });
   }
-
-  // void _verifyOtp() {
-  //   if (isFromChangePassword) {
-  //     _verifyChangePasswordOtp();
-  //   } else if (isFromAdharVerify) {
-  //     _verifyAdharKyc();
-  //   } else {
-  //     _verifyEmailOtp();
-  //   }
-  // }
-
-  // void _verifyChangePasswordOtp() {
-  //   if (newPassword == null) {
-  //     Util.debugPrint("New password is missing!");
-  //     return;
-  //   }
-  //   final otp = int.tryParse(_otpController.text);
-  //   final request = ChangepasswordRequest(newPassword: newPassword!, otp: otp!);
-  //   _appController.verifyChangePasswordOtp(context, request);
-  // }
-  //
-  // void _verifyAdharKyc() {
-  //   final otp = int.tryParse(_otpController.text);
-  //   final request = VerfyAadharRequest(
-  //     aadharNo: aadharNumber!,
-  //     otp: otp!,
-  //     clientId: clientId!,
-  //   );
-  //   _appController.verifyAdhar(context, request);
-  // }
-
-  // void _verifyEmailOtp() {
-  //   if (token == null) {
-  //     Util.debugPrint("Token is missing!");
-  //     return;
-  //   }
-  //   final request = VerifyEmailRequest(otp: _otpController.text);
-  //   _appController.emailVerify(context, request, token!);
-  // }
 }

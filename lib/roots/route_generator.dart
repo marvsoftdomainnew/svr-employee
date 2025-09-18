@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:svr_employe/views/auth/login_screen.dart';
 import 'package:svr_employe/views/service%20veiw/dashboard/profile_screen.dart';
+import '../views/onboarding/splash_screen.dart';
 import '../views/service veiw/dashboard/dashboard_screen.dart';
 import 'app_routes.dart';
 
 class RouteGenerator {
   static Route<dynamic> generateRoute(RouteSettings settings) {
     switch (settings.name) {
+      case AppRoutes.splash:
+        return _buildPageRoute(SplashScreen(), settings);
       case AppRoutes.login:
         return _buildPageRoute(LoginOrSignupScreen(), settings);
       case AppRoutes.dashboard:

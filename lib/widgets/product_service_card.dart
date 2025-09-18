@@ -114,38 +114,6 @@ class WarrantyCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  //                   Container(
-                  //                     padding: const EdgeInsets.symmetric(
-                  //                       horizontal: 14,
-                  //                       vertical: 8,
-                  //                     ),
-                  //                     decoration: BoxDecoration(
-                  //                       gradient: LinearGradient(
-                  //                         colors: [Colors.white.withOpacity(0.25), Colors.white24],
-                  //                       ),
-                  //                       borderRadius: BorderRadius.circular(30),
-                  //                       border: Border.all(color: Colors.white24, width: 1),
-                  //                     ),
-                  //                     child: Row(
-                  //                       mainAxisSize: MainAxisSize.min,
-                  //                       children: [
-                  //                         const Icon(
-                  //                           Icons.card_giftcard,
-                  //                           size: 18,
-                  //                           color: Colors.white,
-                  //                         ),
-                  //                         const SizedBox(width: 6),
-                  //                         Text(
-                  //                           "$remainingServices Free Services",
-                  //                           style: const TextStyle(
-                  //                             fontSize: 14,
-                  //                             fontWeight: FontWeight.w600,
-                  //                             color: Colors.white,
-                  //                           ),
-                  //                         ),
-                  //                       ],
-                  //                     ),
-                  //                   ),
                   ElevatedButton(
                     onPressed: onClaim,
                     style: ElevatedButton.styleFrom(
@@ -154,9 +122,7 @@ class WarrantyCard extends StatelessWidget {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(30),
                       ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 22,
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 22),
                       elevation: 4,
                     ),
                     child: Text(
@@ -176,69 +142,3 @@ class WarrantyCard extends StatelessWidget {
     );
   }
 }
-
-
-
-
-
-// Row(
-//                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                 children: [
-//                   Container(
-//                     padding: const EdgeInsets.symmetric(
-//                       horizontal: 14,
-//                       vertical: 8,
-//                     ),
-//                     decoration: BoxDecoration(
-//                       gradient: LinearGradient(
-//                         colors: [Colors.white.withOpacity(0.25), Colors.white24],
-//                       ),
-//                       borderRadius: BorderRadius.circular(30),
-//                       border: Border.all(color: Colors.white24, width: 1),
-//                     ),
-//                     child: Row(
-//                       mainAxisSize: MainAxisSize.min,
-//                       children: [
-//                         const Icon(
-//                           Icons.card_giftcard,
-//                           size: 18,
-//                           color: Colors.white,
-//                         ),
-//                         const SizedBox(width: 6),
-//                         Text(
-//                           "$remainingServices Free Services",
-//                           style: const TextStyle(
-//                             fontSize: 14,
-//                             fontWeight: FontWeight.w600,
-//                             color: Colors.white,
-//                           ),
-//                         ),
-//                       ],
-//                     ),
-//                   ),
-//                   ElevatedButton(
-//                     onPressed: onClaim,
-//                     style: ElevatedButton.styleFrom(
-//                       backgroundColor: Colors.white,
-//                       foregroundColor: Colors.blue.shade800,
-//                       shape: RoundedRectangleBorder(
-//                         borderRadius: BorderRadius.circular(30),
-//                       ),
-//                       padding: const EdgeInsets.symmetric(
-//                         horizontal: 22,
-//                         vertical: 12,
-//                       ),
-//                       elevation: 4,
-//                     ),
-//                     child: Text(
-//                       buttonText,
-//                       style: const TextStyle(
-//                         fontSize: 15,
-//                         fontWeight: FontWeight.w700,
-//                       ),
-//                     ),
-//                   ),
-//                 ],
-//               ),
-            
-            
