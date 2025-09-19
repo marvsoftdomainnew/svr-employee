@@ -29,7 +29,7 @@ class PaymentSection extends StatefulWidget {
 }
 
 class _PaymentSectionState extends State<PaymentSection> {
-  String selectedMode = "cash"; 
+  String selectedMode = "cash";
 
   String _generateUPIQR(double amount) {
     return "upi://pay"
@@ -44,7 +44,8 @@ class _PaymentSectionState extends State<PaymentSection> {
   Widget build(BuildContext context) {
     return Consumer2<ServicePlaceOrderController, CompleteServiceController>(
       builder: (context, placeOrderController, completeController, _) {
-        bool isLoading = placeOrderController.isLoading || completeController.isLoading;
+        bool isLoading =
+            placeOrderController.isLoading || completeController.isLoading;
 
         return SafeArea(
           child: Container(
@@ -56,7 +57,6 @@ class _PaymentSectionState extends State<PaymentSection> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // 🔹 Payment Mode Selector
                 Container(
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
@@ -66,10 +66,20 @@ class _PaymentSectionState extends State<PaymentSection> {
                   child: Row(
                     children: [
                       _paymentOption("Pay on Delivery", "cash"),
-                      if (widget.cartItems.isNotEmpty) 
-                        _paymentOption("Online Payment", "online"),
+                      _paymentOption(
+                        "Online Payment",
+                        "online",
+                      ), // ✅ हमेशा दिखेगा
                     ],
                   ),
+
+                  //  Row(
+                  //   children: [
+                  //     _paymentOption("Pay on Delivery", "cash"),
+                  //     if (widget.cartItems.isNotEmpty)
+                  //       _paymentOption("Online Payment", "online"),
+                  //   ],
+                  // ),
                 ),
                 const SizedBox(height: 10),
 
@@ -101,101 +111,95 @@ class _PaymentSectionState extends State<PaymentSection> {
                       onPressed: isLoading
                           ? null
                           : () async {
-                              if (selectedMode == "online") {
-                                // 🔹 Online QR Payment
-                                showDialog(
-                                  context: context,
-                                  builder: (_) => AlertDialog(
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    title: const Text("Scan to Pay"),
-                                    content: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        QrImageView(
-                                          data: _generateUPIQR(widget.totalAmount),
-                                          size: 220,
-                                        ),
-                                        const SizedBox(height: 12),
-                                        Text(
-                                          "Amount: ₹${widget.totalAmount.toStringAsFixed(2)}",
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 16,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () => Navigator.pop(context),
-                                        child: const Text("Close"),
-                                      ),
-                                    ],
-                                  ),
+                              if (widget.cartItems.isEmpty) {
+                                // ✅ Cart empty → सिर्फ completeService call होगा
+                                await completeController.completeService(
+                                  widget.serviceId,
                                 );
-                              } else {
-                                if (widget.cartItems.isEmpty) {
-                                  await completeController.completeService(widget.serviceId);
-                                  if (completeController.response?.status == true) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(content: Text(completeController.response!.message)),
-                                    );
-                                    Navigator.pushNamedAndRemoveUntil(
-                                        context, '/dashboard', (route) => false);
-                                  } else {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                          content: Text(completeController.errorMessage ??
-                                              "Service completion failed")),
-                                    );
-                                  }
-                                } else {
-                                  // ✅ Cart has items → place order first
-                                  await placeOrderController.placeOrder(
-                                    ServicePlaceorderRequest(
-                                      paymentMode: selectedMode,
-                                      userId: widget.userId,
+
+                                if (completeController.response?.status ==
+                                    true) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        completeController.response!.message,
+                                      ),
                                     ),
+                                  );
+                                  Navigator.pushNamedAndRemoveUntil(
+                                    context,
+                                    '/dashboard',
+                                    (route) => false,
+                                  );
+                                } else {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        completeController.errorMessage ??
+                                            "Service completion failed",
+                                      ),
+                                    ),
+                                  );
+                                }
+                              } else {
+                                // ✅ Cart items हैं → placeOrder + completeService
+                                await placeOrderController.placeOrder(
+                                  ServicePlaceorderRequest(
+                                    paymentMode: selectedMode,
+                                    userId: widget.userId,
+                                  ),
+                                  widget.serviceId,
+                                );
+
+                                if (placeOrderController.response?.status ==
+                                    true) {
+                                  await completeController.completeService(
                                     widget.serviceId,
                                   );
 
-                                  if (placeOrderController.response?.status == true) {
-                                    // ✅ Place order successful → complete service
-                                    await completeController.completeService(widget.serviceId);
-
-                                    if (completeController.response?.status == true) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(
-                                            content: Text(
-                                                "Order placed & Service completed ✅")),
-                                      );
-                                      Navigator.pushNamedAndRemoveUntil(
-                                          context, '/dashboard', (route) => false);
-                                    } else {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                              "Order placed, but service failed ❌"),
-                                        ),
-                                      );
-                                    }
-                                  } else {
-                                    // ❌ Place order failed
+                                  if (completeController.response?.status ==
+                                      true) {
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(placeOrderController.errorMessage ??
-                                            "Order failed ❌"),
+                                      const SnackBar(
+                                        content: Text(
+                                          "Order placed & Service completed ✅",
+                                        ),
+                                      ),
+                                    );
+                                    Navigator.pushNamedAndRemoveUntil(
+                                      context,
+                                      '/dashboard',
+                                      (route) => false,
+                                    );
+                                  } else {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          "Order placed, but service failed ❌",
+                                        ),
                                       ),
                                     );
                                   }
+                                } else {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        placeOrderController.errorMessage ??
+                                            "Order failed ❌",
+                                      ),
+                                    ),
+                                  );
                                 }
                               }
                             },
+
                       child: isLoading
                           ? const CircularProgressIndicator(color: Colors.white)
-                          : Text(selectedMode == "online" ? "Pay Now" : "Place Order"),
+                          : Text(
+                              selectedMode == "online"
+                                  ? "Pay Now"
+                                  : "Place Order",
+                            ),
                     ),
                   ],
                 ),
@@ -212,7 +216,8 @@ class _PaymentSectionState extends State<PaymentSection> {
     return Expanded(
       child: GestureDetector(
         onTap: () {
-          if (mode == "online" && widget.cartItems.isEmpty) return; // Disable online if cart empty
+          if (mode == "online" && widget.cartItems.isEmpty)
+            return; // Disable online if cart empty
           setState(() => selectedMode = mode);
         },
         child: AnimatedContainer(

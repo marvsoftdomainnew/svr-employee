@@ -3,7 +3,7 @@ import '../../Constants/app_colors.dart';
 import '../models/response/service response/cart_spare_part_response.dart';
 import '../viewmodels/service viewmodels/assigned_service_controller.dart';
 import '../models/response/service response/assigned_service_response.dart';
-import '../views/service veiw/dashboard/billing_screen.dart';
+import '../views/service veiw/dashboard/service_billing_screen.dart';
 import '../widgets/extra_works_section.dart';
 
 class SummaryDialog {

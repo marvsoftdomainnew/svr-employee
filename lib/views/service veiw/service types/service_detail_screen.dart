@@ -200,44 +200,37 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
     );
   }
 
-  Widget _buildSectionContainer({
-  String? title,
-  required Widget child,
-}) {
-  return Container(
-    width: double.infinity,
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(12),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.grey.withOpacity(0.2),
-          spreadRadius: 2,
-          blurRadius: 6,
-          offset: const Offset(0, 3),
-        ),
-      ],
-    ),
-    padding: const EdgeInsets.all(14),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (title != null) ...[
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
+  Widget _buildSectionContainer({String? title, required Widget child}) {
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.2),
+            spreadRadius: 2,
+            blurRadius: 6,
+            offset: const Offset(0, 3),
           ),
-          const SizedBox(height: 8),
         ],
-        child,
-      ],
-    ),
-  );
-}
-
+      ),
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (title != null) ...[
+            Text(
+              title,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 8),
+          ],
+          child,
+        ],
+      ),
+    );
+  }
 
   Widget _buildUserInfo(user) {
     return Container(
@@ -272,10 +265,11 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
       child: ElevatedButton(
         onPressed: () async {
           if (widget.otpFlow) {
-            final sendOtpController = Provider.of<VerifyServiceSendOtpController>(
-              context,
-              listen: false,
-            );
+            final sendOtpController =
+                Provider.of<VerifyServiceSendOtpController>(
+                  context,
+                  listen: false,
+                );
 
             final success = await sendOtpController.sendOtp(
               widget.service.userId ?? '',
@@ -301,7 +295,6 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
               );
             }
           } else {
-            // ✅ Pehle wala Summary Dialog
             final cartItems = cartController.getCart(widget.service.id ?? '');
             SummaryDialog.show(
               context,
@@ -321,7 +314,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
             borderRadius: BorderRadius.circular(12),
           ),
         ),
-        child: const Text("Complete"),
+        child: Text(widget.otpFlow ? "Verify" : "Complete", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),),
       ),
     );
   }
