@@ -6,7 +6,6 @@ import '../../models/response/delivery reponse/assigned_delivery_details_respons
 import '../../viewmodels/delivery viewmodels/warretny_registration_controller.dart';
 import '../service veiw/dashboard/dashboard_screen.dart';
 
-
 class WarrantyFormScreen extends StatefulWidget {
   final AssignedDeliveryDetailData order;
   const WarrantyFormScreen({super.key, required this.order});
@@ -100,20 +99,35 @@ class _WarrantyFormScreenState extends State<WarrantyFormScreen> {
       // ✅ Bottom full-width Submit button
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.all(16),
-        child: SizedBox(
-          width: double.infinity,
-          child: ElevatedButton.icon(
-            onPressed: _submit,
-            icon: const Icon(Icons.check_circle_outline),
-            label: const Text('Submit Warranty'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.blueAccent,
-              foregroundColor: AppColors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+        child: Consumer<WarrantyRegistrationProvider>(
+          builder: (context, provider, _) {
+            return SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: provider.isLoading ? null : _submit,
+                icon: provider.isLoading
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : const Icon(Icons.check_circle_outline),
+                label: provider.isLoading
+                    ? const Text('Submitting...')
+                    : const Text('Submit Warranty'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blueAccent,
+                  foregroundColor: AppColors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
 

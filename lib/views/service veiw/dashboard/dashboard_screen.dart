@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:svr_employe/services/sharedpreferences_service.dart';
 import '../../../Constants/app_colors.dart';
 import '../../delivery partner view/completed_order_list.dart';
@@ -22,6 +25,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   int _selectedIndex = 0;
   List<_NavItem> _navItems = [];
   String role = "employee"; // default
+  DateTime? _lastBackPressed; // ✅ double back timing
 
   @override
   void initState() {
@@ -30,10 +34,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Future<void> _initRole() async {
-    // 1️⃣ Pehle constructor se lo
     String? role = widget.role;
-
-    // 2️⃣ Agar null hai to SharedPreferences se lo
     if (role == null) {
       final prefs = await SharedPreferencesService.getInstance();
       role = prefs.getString(AppKeys.role) ?? "employee";
@@ -46,7 +47,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
       if (role == "Delivery Partner") {
         _navItems = [
           _NavItem("Home", Icons.home, const DeliveryPartnerHomeScreen()),
-          _NavItem("Completed", Icons.list_alt_outlined, const CompletedOrdersScreen()),
+          _NavItem(
+            "Completed",
+            Icons.list_alt_outlined,
+            const CompletedOrdersScreen(),
+          ),
           _NavItem("Profile", Icons.person, const ProfileScreen()),
         ];
       } else {
@@ -66,30 +71,48 @@ class _DashboardScreenState extends State<DashboardScreen> {
     });
   }
 
+  // ✅ WillPopScope handler
+  Future<bool> _onWillPop() async {
+    DateTime now = DateTime.now();
+    if (_lastBackPressed == null ||
+        now.difference(_lastBackPressed!) > const Duration(seconds: 2)) {
+      _lastBackPressed = now;
+      Fluttertoast.showToast(
+        msg: "Press back again to exit",
+        toastLength: Toast.LENGTH_SHORT,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: Colors.black87,
+        textColor: Colors.white,
+        fontSize: 16.0,
+      );
+      return false;
+    }
+    exit(0); 
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_navItems.isEmpty) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
-    return Scaffold(
-      body: _navItems[_selectedIndex].screen,
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _selectedIndex,
-        onTap: _onItemTapped,
-        selectedItemColor: AppColors.primary,
-        unselectedItemColor: Colors.grey,
-        type: BottomNavigationBarType.fixed,
-        items: _navItems
-            .map(
-              (e) => BottomNavigationBarItem(
-                icon: Icon(e.icon),
-                label: e.label,
-              ),
-            )
-            .toList(),
+    return WillPopScope(
+      onWillPop: _onWillPop, // ✅ wrap Scaffold
+      child: Scaffold(
+        body: _navItems[_selectedIndex].screen,
+        bottomNavigationBar: BottomNavigationBar(
+          currentIndex: _selectedIndex,
+          onTap: _onItemTapped,
+          selectedItemColor: AppColors.primary,
+          unselectedItemColor: Colors.grey,
+          type: BottomNavigationBarType.fixed,
+          items: _navItems
+              .map(
+                (e) =>
+                    BottomNavigationBarItem(icon: Icon(e.icon), label: e.label),
+              )
+              .toList(),
+        ),
       ),
     );
   }

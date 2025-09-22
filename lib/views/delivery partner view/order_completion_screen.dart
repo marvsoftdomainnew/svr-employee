@@ -354,8 +354,6 @@
 //   }
 // }
 
-
-
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
@@ -366,6 +364,7 @@ import '../../Constants/app_colors.dart';
 import '../../models/request/delivery request/delivery_compelition_request.dart';
 import '../../models/response/delivery reponse/assigned_delivery_details_response.dart';
 import '../../viewmodels/delivery viewmodels/delivery_compelition_controller.dart';
+import '../../viewmodels/paymentgateway_provider.dart';
 import 'warenty_form.dart';
 
 class OrderCompletionScreen extends StatefulWidget {
@@ -436,7 +435,8 @@ class _OrderCompletionScreenState extends State<OrderCompletionScreen> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          controller.response?.message ?? "✅ Delivery Completed",
+                          controller.response?.message ??
+                              "✅ Delivery Completed",
                         ),
                       ),
                     );
@@ -450,8 +450,10 @@ class _OrderCompletionScreenState extends State<OrderCompletionScreen> {
                   } else {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text(controller.errorMessage ??
-                            "❌ Failed to complete delivery"),
+                        content: Text(
+                          controller.errorMessage ??
+                              "❌ Failed to complete delivery",
+                        ),
                       ),
                     );
                   }
@@ -482,9 +484,70 @@ class _OrderCompletionScreenState extends State<OrderCompletionScreen> {
     );
   }
 
+  // Inside _OrderCompletionScreenState
+
+  Future<void> _handlePaymentAndOTP() async {
+    final order = widget.order;
+
+    if (selectedPayment == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please select a payment method first")),
+      );
+      return;
+    }
+
+    if (selectedPayment == "Cash") {
+      // COD → directly show OTP dialog
+      await _showOtpDialog(order.id, order.order.user.mobile);
+    } else if (selectedPayment == "Online") {
+      // Online → open Razorpay
+      final paymentProvider = PaymentProvider();
+      paymentProvider.openCheckout(
+        amount: double.parse(order.order.amount ?? "0"),
+        name: "YourBusinessName",
+        contact: order.order.user.mobile,
+        email: order.order.user.email ?? "user@example.com",
+        razorpayKey: "rzp_test_abxlaqxeELQipK",
+        onPaymentSuccess: (paymentId, orderId, signature) async {
+          // ✅ Only show OTP after successful payment
+          await _showOtpDialog(order.id, order.order.user.mobile);
+          paymentProvider.disposeRazorpay();
+        },
+        onPaymentFailure: () {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text("Payment failed ❌")));
+          paymentProvider.disposeRazorpay();
+        },
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final order = widget.order;
+    // Inside your _OrderCompletionScreenState
+    void _openRazorpayCheckout(double amount) {
+      final paymentProvider = PaymentProvider();
+      paymentProvider.openCheckout(
+        amount: amount,
+        name: "YourBusinessName",
+        contact: widget.order.order.user.mobile,
+        email: widget.order.order.user.email ?? "user@example.com",
+        razorpayKey: "rzp_test_abxlaqxeELQipK",
+        onPaymentSuccess: (paymentId, orderId, signature) async {
+          // ✅ After successful payment, execute the same logic as Cash
+          await _showOtpDialog(widget.order.id, widget.order.order.user.mobile);
+          paymentProvider.disposeRazorpay();
+        },
+        onPaymentFailure: () {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text("Payment failed ❌")));
+          paymentProvider.disposeRazorpay();
+        },
+      );
+    }
 
     return Scaffold(
       backgroundColor: const Color(0xfff5f6fa),
@@ -648,44 +711,15 @@ class _OrderCompletionScreenState extends State<OrderCompletionScreen> {
                     ),
                   ),
                   const SizedBox(width: 12),
+
                   Expanded(
                     child: GestureDetector(
                       onTap: () {
                         setState(() => selectedPayment = "Online");
 
-                        // 🔹 Show QR Dialog for Online Payment
-                        showDialog(
-                          context: context,
-                          builder: (_) => AlertDialog(
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            title: const Text("Scan to Pay"),
-                            content: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                QrImageView(
-                                  data: _generateUPIQR(
-                                      double.parse(order.order.amount ?? "0")),
-                                  size: 220,
-                                ),
-                                const SizedBox(height: 12),
-                                Text(
-                                  "Amount: ₹${order.order.amount}",
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(context),
-                                child: const Text("Close"),
-                              ),
-                            ],
-                          ),
+                        // 🔹 Open Razorpay Checkout instead of showing QR
+                        _openRazorpayCheckout(
+                          double.parse(widget.order.order.amount ?? "0"),
                         );
                       },
                       child: Container(
@@ -710,6 +744,70 @@ class _OrderCompletionScreenState extends State<OrderCompletionScreen> {
                       ),
                     ),
                   ),
+
+                  // Expanded(
+                  //   child: GestureDetector(
+                  //     onTap: () {
+                  //       setState(() => selectedPayment = "Online");
+
+                  //       // 🔹 Show QR Dialog for Online Payment
+                  //       showDialog(
+                  //         context: context,
+                  //         builder: (_) => AlertDialog(
+                  //           shape: RoundedRectangleBorder(
+                  //             borderRadius: BorderRadius.circular(12),
+                  //           ),
+                  //           title: const Text("Scan to Pay"),
+                  //           content: Column(
+                  //             mainAxisSize: MainAxisSize.min,
+                  //             children: [
+                  //               QrImageView(
+                  //                 data: _generateUPIQR(
+                  //                     double.parse(order.order.amount ?? "0")),
+                  //                 size: 220,
+                  //               ),
+                  //               const SizedBox(height: 12),
+                  //               Text(
+                  //                 "Amount: ₹${order.order.amount}",
+                  //                 style: const TextStyle(
+                  //                   fontWeight: FontWeight.bold,
+                  //                   fontSize: 16,
+                  //                 ),
+                  //               ),
+                  //             ],
+                  //           ),
+                  //           actions: [
+                  //             TextButton(
+                  //               onPressed: () => Navigator.pop(context),
+                  //               child: const Text("Close"),
+                  //             ),
+                  //           ],
+                  //         ),
+                  //       );
+
+                  //     },
+                  //     child: Container(
+                  //       padding: const EdgeInsets.symmetric(vertical: 14),
+                  //       decoration: BoxDecoration(
+                  //         borderRadius: BorderRadius.circular(12),
+                  //         color: selectedPayment == "Online"
+                  //             ? Colors.blue
+                  //             : Colors.grey.shade200,
+                  //       ),
+                  //       child: Center(
+                  //         child: Text(
+                  //           "Online",
+                  //           style: TextStyle(
+                  //             color: selectedPayment == "Online"
+                  //                 ? Colors.white
+                  //                 : Colors.black,
+                  //             fontWeight: FontWeight.w600,
+                  //           ),
+                  //         ),
+                  //       ),
+                  //     ),
+                  //   ),
+                  // ),
                 ],
               ),
               const SizedBox(height: 40),
@@ -731,19 +829,10 @@ class _OrderCompletionScreenState extends State<OrderCompletionScreen> {
                     fontWeight: FontWeight.bold,
                   ),
                   onSubmit: () async {
-                    if (order.order.isPaymentDone != 1 &&
-                        selectedPayment == null) {
-                      _key.currentState?.reset();
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text("Please select payment method first"),
-                        ),
-                      );
-                      return;
-                    }
+                    // Handle payment & OTP
+                    await _handlePaymentAndOTP();
 
-                    await _showOtpDialog(order.id, order.order.user.mobile);
-
+                    // Reset slider after action
                     _key.currentState?.reset();
                   },
                 );

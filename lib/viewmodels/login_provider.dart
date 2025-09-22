@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/request/loginorsignup_request.dart';
 import '../models/response/loginorsignup_response.dart';
 import '../repositories/login_repository.dart';
+import '../roots/app_routes.dart';
 import '../services/sharedpreferences_service.dart';
 import '../constants/app_keys.dart';
 
@@ -39,4 +40,12 @@ class LoginProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+  //  Future<void> logout(BuildContext context) async {
+  //   final prefs = await SharedPreferencesService.getInstance();
+  //   await prefs.remove(AppKeys.token);
+
+  //   // Navigate to login screen
+  //   Navigator.of(context).pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
+  // }
 }

@@ -8,6 +8,7 @@ import 'package:svr_employe/utils/thems/app_theme.dart';
 import 'package:svr_employe/viewmodels/app_state_provider.dart';
 import 'package:svr_employe/viewmodels/employee_profile_controller.dart';
 import 'package:svr_employe/viewmodels/login_provider.dart';
+import 'package:svr_employe/viewmodels/paymentgateway_provider.dart';
 import 'package:svr_employe/viewmodels/service%20viewmodels/assigned_service_controller.dart';
 import 'package:svr_employe/viewmodels/service%20viewmodels/verify_service_send_otp_controller.dart';
 import 'package:svr_employe/viewmodels/service%20viewmodels/complete_service_controller.dart';
@@ -30,6 +31,7 @@ import 'viewmodels/service viewmodels/spare_part_addtocart_controller.dart';
 import 'viewmodels/service viewmodels/spare_parts_controller.dart';
 import 'viewmodels/service viewmodels/update_quantity_controller.dart';
 import 'views/service veiw/dashboard/dashboard_screen.dart';
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -60,9 +62,13 @@ Future<void> main() async {
         ChangeNotifierProvider<AppStateProvider>.value(value: appStateProvider),
         ChangeNotifierProvider(create: (_) => AssignedServiceController()),
         ChangeNotifierProvider(create: (_) => VerifyServiceSendOtpController()),
-        ChangeNotifierProvider(create: (_) => VerifyServiceVerifyOtpController()),
+        ChangeNotifierProvider(
+          create: (_) => VerifyServiceVerifyOtpController(),
+        ),
         ChangeNotifierProvider<LoginProvider>(create: (_) => LoginProvider()),
-        ChangeNotifierProvider(create: (_) => ProfileProvider()..fetchProfile()),
+        ChangeNotifierProvider(
+          create: (_) => ProfileProvider()..fetchProfile(),
+        ),
         ChangeNotifierProvider(create: (_) => AssignedDeliveryController()),
         ChangeNotifierProvider(create: (_) => PickupDeliveryController()),
         ChangeNotifierProvider(create: (_) => SparePartsProvider()),
@@ -82,6 +88,7 @@ Future<void> main() async {
           create: (_) =>
               ServicePlaceOrderController(ServicePlaceOrderRepository()),
         ),
+        ChangeNotifierProvider(create: (_) => PaymentProvider())
       ],
       child: MyApp(isLoggedIn: isLoggedIn),
     ),
@@ -102,6 +109,8 @@ class MyApp extends StatelessWidget {
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.lightTheme,
           themeMode: appState.themeMode,
+          navigatorKey: navigatorKey, // 👈 यहाँ set करें
+
           initialRoute: AppRoutes.splash,
           onGenerateRoute: (settings) {
             if (settings.name == AppRoutes.dashboard) {

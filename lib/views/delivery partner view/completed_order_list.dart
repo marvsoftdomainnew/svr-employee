@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../Constants/app_colors.dart';
 import '../../viewmodels/delivery viewmodels/assigned_delivery_controller.dart';
-import 'delivery_partner_completedorder_details_screen.dart';
+import 'delivery_completedorder_details_screen.dart';
 
 class CompletedOrdersScreen extends StatelessWidget {
   const CompletedOrdersScreen({super.key});
@@ -11,8 +12,10 @@ class CompletedOrdersScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Completed Orders"),
-        backgroundColor: Colors.green,
+        title: const Text("Completed Orders", style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+        backgroundColor: AppColors.primary,
+        centerTitle: true,
+        automaticallyImplyLeading: false,
       ),
       body: Consumer<AssignedDeliveryController>(
         builder: (context, controller, _) {

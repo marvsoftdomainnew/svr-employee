@@ -56,7 +56,6 @@ class BillingScreen extends StatelessWidget {
                   Text("Mobile: ${billingData.user?.mobile ?? 'N/A'}"),
                   Text("City: ${billingData.user?.city ?? 'N/A'}"),
                   Text("Address: ${billingData.user?.address ?? 'N/A'}"),
-                  Text("Created At: ${billingData.createdAt ?? 'N/A'}"),
                 ],
               ),
             ),

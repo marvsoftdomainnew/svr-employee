@@ -9,6 +9,7 @@ import '../../roots/app_routes.dart';
 import '../../services/sharedpreferences_service.dart';
 import '../../viewmodels/app_state_provider.dart';
 import '../../viewmodels/employee_profile_controller.dart';
+import '../service veiw/dashboard/dashboard_screen.dart';
 
 class LoginOrSignupScreen extends StatefulWidget {
   const LoginOrSignupScreen({super.key});
@@ -424,10 +425,11 @@ Future<void> _handleSuccessfulLogin() async {
 
   if (!mounted) return;
 
-  Navigator.of(context).pushNamedAndRemoveUntil(
-    AppRoutes.dashboard,
-    (Route<dynamic> route) => false,
-  );
+Navigator.of(context).pushAndRemoveUntil(
+  MaterialPageRoute(builder: (_) => DashboardScreen(role: role)),
+  (Route<dynamic> route) => false, // puri stack clear
+);
+
 }
 
 
