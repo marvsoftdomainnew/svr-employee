@@ -315,7 +315,7 @@ class _LeadsListState extends State<LeadsList> with TickerProviderStateMixin {
     ),
   );
 
-  Widget _buildEmptyState() => Center(
+  Widget _buildEmptyState() => SingleChildScrollView(
     child: Padding(
       padding: const EdgeInsets.all(24),
       child: Column(

@@ -295,7 +295,6 @@ class _OrderCompletionScreenState extends State<OrderCompletionScreen> {
             ),
 
             const SizedBox(height: 40),
-
             // 🔹 Payment Section
             if (order.order.isPaymentDone == 1) ...[
               Container(
@@ -316,15 +315,39 @@ class _OrderCompletionScreenState extends State<OrderCompletionScreen> {
                   ),
                 ),
               ),
-            ],
-            const SizedBox(height: 30),
+              const SizedBox(height: 20),
 
-            if (order.order.isPaymentDone != 1) ...[
+              // ✅ Direct Slide for OTP if already paid
+              Builder(
+                builder: (context) {
+                  final GlobalKey<SlideActionState> _key = GlobalKey();
+                  return SlideAction(
+                    key: _key,
+                    outerColor: Colors.green,
+                    innerColor: Colors.white,
+                    elevation: 8,
+                    borderRadius: 100,
+                    text: "Slide to Confirm Delivery",
+                    textStyle: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    onSubmit: () async {
+                      // ✅ Direct OTP verify without payment selection
+                      await _showOtpDialog(order.id, order.order.user.mobile);
+                      _key.currentState?.reset();
+                    },
+                  );
+                },
+              ),
+            ] else ...[
               const Text(
                 "Select Payment Method",
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 12),
+
+              // 🔹 Payment Mode Buttons
               Row(
                 children: [
                   Expanded(
@@ -355,13 +378,10 @@ class _OrderCompletionScreenState extends State<OrderCompletionScreen> {
                     ),
                   ),
                   const SizedBox(width: 12),
-
                   Expanded(
                     child: GestureDetector(
                       onTap: () {
                         setState(() => selectedPayment = "Online");
-
-                        // 🔹 Open Razorpay Checkout instead of showing QR
                         _openRazorpayCheckout(
                           double.parse(widget.order.order.amount ?? "0"),
                         );
@@ -388,8 +408,55 @@ class _OrderCompletionScreenState extends State<OrderCompletionScreen> {
                       ),
                     ),
                   ),
+                ],
+              ),
+              const SizedBox(height: 30),
 
-                  // Expanded(
+              Builder(
+                builder: (context) {
+                  final GlobalKey<SlideActionState> _key = GlobalKey();
+                  return SlideAction(
+                    key: _key,
+                    outerColor: Colors.green,
+                    innerColor: Colors.white,
+                    elevation: 8,
+                    borderRadius: 100,
+                    text: "Slide to Confirm",
+                    textStyle: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    onSubmit: () async {
+                      await _handlePaymentAndOTP();
+                      _key.currentState?.reset();
+                    },
+                  );
+                },
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// Expanded(
                   //   child: GestureDetector(
                   //     onTap: () {
                   //       setState(() => selectedPayment = "Online");
@@ -452,39 +519,3 @@ class _OrderCompletionScreenState extends State<OrderCompletionScreen> {
                   //     ),
                   //   ),
                   // ),
-                ],
-              ),
-              const SizedBox(height: 40),
-            ],
-
-            // 🔹 Slide to Confirm
-            Builder(
-              builder: (context) {
-                final GlobalKey<SlideActionState> _key = GlobalKey();
-                return SlideAction(
-                  key: _key,
-                  outerColor: Colors.green,
-                  innerColor: Colors.white,
-                  elevation: 8,
-                  borderRadius: 100,
-                  text: "Slide to Confirm",
-                  textStyle: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  onSubmit: () async {
-                    // Handle payment & OTP
-                    await _handlePaymentAndOTP();
-
-                    // Reset slider after action
-                    _key.currentState?.reset();
-                  },
-                );
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}

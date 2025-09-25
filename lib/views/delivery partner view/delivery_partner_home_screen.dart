@@ -39,20 +39,42 @@ class _DeliveryPartnerHomeScreenState extends State<DeliveryPartnerHomeScreen> {
   Widget build(BuildContext context) {
     return Consumer2<AssignedDeliveryController, LeadListController>(
       builder: (context, controller, leadListController, child) {
-        final filteredDeliveries = controller.deliveries
-            .where((d) => d.status == selectedTab)
-            .toList();
+      // Custom tab filtering based on pickup_at & delivered_at
+List deliveriesForTab(String tab) {
+  return controller.deliveries.where((d) {
+    final hasPickup = d.pickupAt != null;
+    final hasDelivered = d.deliveredAt != null;
+
+    if (tab == "pending") {
+      // Pending = no pickup, no delivery
+      return !hasPickup && !hasDelivered;
+    } else if (tab == "picked") {
+      // Picked = pickup done but not yet delivered
+      return hasPickup && !hasDelivered;
+    } else if (tab == "completed") {
+      // Completed = both pickup and delivery done
+      return hasPickup && hasDelivered;
+    }
+    return false;
+  }).toList();
+}
+
+final filteredDeliveries = deliveriesForTab(selectedTab);
+
+final pendingCount = deliveriesForTab("pending").length;
+final pickedCount = deliveriesForTab("picked").length;
+// final completedCount = deliveriesForTab("completed").length;
 
         final leadCount = leadListController.leads
             .where((o) => o.status.toLowerCase() == 'active')
             .length;
 
-        final pendingCount = controller.deliveries
-            .where((d) => d.status == "pending")
-            .length;
-        final pickedCount = controller.deliveries
-            .where((d) => d.status == "picked")
-            .length;
+        // final pendingCount = controller.deliveries
+        //     .where((d) => d.status == "pending")
+        //     .length;
+        // final pickedCount = controller.deliveries
+        //     .where((d) => d.status == "picked")
+        //     .length;
 
         return Scaffold(
           appBar: AppBar(

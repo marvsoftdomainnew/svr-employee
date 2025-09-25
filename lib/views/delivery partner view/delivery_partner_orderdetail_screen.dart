@@ -91,6 +91,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
         "Order Details",
         style: TextStyle(fontWeight: FontWeight.w600, fontSize: 20),
       ),
+      automaticallyImplyLeading: false,
       centerTitle: true,
       backgroundColor: Colors.transparent,
       elevation: 0,
@@ -535,40 +536,55 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
     }
   }
 
-  Widget _buildSlideAction({
-    required Color color,
-    required String text,
-    required IconData icon,
-    required Future<void> Function() onSubmit, // 👈 yahan change
-  }) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(30),
-        boxShadow: [
-          BoxShadow(
-            color: color.withOpacity(0.3),
-            blurRadius: 12,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: SlideAction(
-        height: 60,
-        outerColor: color,
-        innerColor: Colors.white,
-        elevation: 0,
-        borderRadius: 30,
-        sliderButtonIcon: Icon(icon, color: color, size: 20),
-        text: text,
-        textStyle: const TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w700,
-          color: Colors.white,
+Widget _buildSlideAction({
+  required Color color,
+  required String text,
+  required IconData icon,
+  required Future<void> Function() onSubmit,
+}) {
+  return Container(
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(30),
+      boxShadow: [
+        BoxShadow(
+          color: color.withOpacity(0.3),
+          blurRadius: 12,
+          offset: const Offset(0, 6),
         ),
-        onSubmit: onSubmit,
-      ),
-    );
-  }
+      ],
+    ),
+    child: Builder(
+      builder: (context) {
+        final GlobalKey<SlideActionState> slideKey = GlobalKey();
+
+        return SlideAction(
+          key: slideKey,
+          height: 60,
+          outerColor: color,
+          innerColor: Colors.white,
+          elevation: 0,
+          borderRadius: 30,
+          sliderButtonIcon: Icon(icon, color: color, size: 20),
+          text: text,
+          textStyle: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: Colors.white,
+          ),
+          onSubmit: () async {
+            try {
+              await onSubmit();
+            } finally {
+                if (mounted && slideKey.currentState != null) {
+            slideKey.currentState!.reset();
+          }
+            }
+          },
+        );
+      },
+    ),
+  );
+}
 
   Widget _buildCompletedStatus() {
     return Container(
