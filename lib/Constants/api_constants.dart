@@ -1,9 +1,9 @@
 class ApiConstants {
   // Base URL
   static const String baseUrl =
-      "https://darkturquoise-trout-636237.hostingersite.com/api/v1";
+      "https://svrwatersystems.in/api/v1";
   static const String imageurl =
-      "https://darkturquoise-trout-636237.hostingersite.com/storage/";
+      "https://svrwatersystems.in/storage/";
   static const String loginUrl = "$baseUrl/employee/login";
   static const String profileUrl = "$baseUrl/employee/profile";
   static const String getServicesUrl = "$baseUrl/employee/services";
