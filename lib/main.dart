@@ -21,6 +21,7 @@ import 'viewmodels/delivery viewmodels/delivery_compelition_controller.dart';
 import 'viewmodels/delivery viewmodels/send_deliveryotp_controller.dart';
 import 'viewmodels/create_lead_controller.dart';
 import 'viewmodels/delivery viewmodels/warretny_registration_controller.dart';
+import 'viewmodels/internet_controller.dart';
 import 'viewmodels/lead_detail_controller.dart';
 import 'viewmodels/lead_list_controller.dart';
 import 'viewmodels/service viewmodels/cart_spare_parts_controller.dart';
@@ -31,6 +32,7 @@ import 'viewmodels/service viewmodels/spare_part_addtocart_controller.dart';
 import 'viewmodels/service viewmodels/spare_parts_controller.dart';
 import 'viewmodels/service viewmodels/update_quantity_controller.dart';
 import 'views/service veiw/dashboard/dashboard_screen.dart';
+
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
@@ -88,7 +90,8 @@ Future<void> main() async {
           create: (_) =>
               ServicePlaceOrderController(ServicePlaceOrderRepository()),
         ),
-        ChangeNotifierProvider(create: (_) => PaymentProvider())
+        ChangeNotifierProvider(create: (_) => PaymentProvider()),
+        ChangeNotifierProvider(create: (_) => InternetProvider()),
       ],
       child: MyApp(isLoggedIn: isLoggedIn),
     ),
