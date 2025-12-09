@@ -101,7 +101,7 @@ class _SparePartsContentState extends State<_SparePartsContent> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
-    final height = MediaQuery.of(context).size.height;
+    // final height = MediaQuery.of(context).size.height;
 
     return Container(
       decoration: const BoxDecoration(

@@ -52,9 +52,7 @@ Future<void> main() async {
   final isLoggedIn = prefsService.getBool(AppKeys.isLoggedIn) ?? false;
   final savedRole = prefsService.getString(AppKeys.role) ?? 'employee';
 
-  // Provider create
   final appStateProvider = await AppStateProvider.create();
-  // 🔑 शुरू में saved role सेट करें
   appStateProvider.setUserRole(savedRole);
 
   runApp(
@@ -112,8 +110,7 @@ class MyApp extends StatelessWidget {
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.lightTheme,
           themeMode: appState.themeMode,
-          navigatorKey: navigatorKey, // 👈 यहाँ set करें
-
+          navigatorKey: navigatorKey, 
           initialRoute: AppRoutes.splash,
           onGenerateRoute: (settings) {
             if (settings.name == AppRoutes.dashboard) {

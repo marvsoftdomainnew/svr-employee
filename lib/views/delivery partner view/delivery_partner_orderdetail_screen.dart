@@ -203,7 +203,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
 
   Widget _buildContent(dynamic delivery) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(top: 100, left: 20, right: 20, bottom: 70),
+      padding: const EdgeInsets.only(top: 100, left: 10, right: 10, bottom: 70),
       child: Column(
         children: [
           _buildStatusTimeline(delivery.status),
@@ -339,17 +339,17 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
       icon: LucideIcons.package,
       children: [
         _buildInfoRow(
-          LucideIcons.hash,
+          // LucideIcons.hash,
           "Order No",
           delivery.order.orderNo ?? '',
         ),
         _buildInfoRow(
-          LucideIcons.calendar,
+          // LucideIcons.calendar,
           "Delivery Date",
           delivery.deliveryDate ?? '',
         ),
         _buildInfoRow(
-          LucideIcons.mapPin,
+          // LucideIcons.mapPin,
           "Address",
           delivery.order.user.address ?? '',
         ),
@@ -362,8 +362,12 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
       title: "Customer Details",
       icon: LucideIcons.user,
       children: [
-        _buildInfoRow(LucideIcons.user, "Name", user.name ?? ''),
-        _buildInfoRow(LucideIcons.phone, "Mobile", user.mobile ?? ''),
+        _buildInfoRow(
+          // LucideIcons.user,
+         "Name", user.name ?? ''),
+        _buildInfoRow(
+          // LucideIcons.phone, 
+          "Mobile", user.mobile ?? ''),
       ],
     );
   }
@@ -479,13 +483,14 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
     );
   }
 
-  Widget _buildInfoRow(IconData icon, String label, String value) {
+  Widget _buildInfoRow( String label, String value) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Icon(icon, size: 18, color: Colors.grey.shade600),
-          const SizedBox(width: 12),
+          // Icon(icon, size: 18, color: Colors.grey.shade600),
+          // const SizedBox(width: 12),
           Text(
             "$label: ",
             style: TextStyle(
@@ -494,14 +499,12 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
               color: Colors.grey.shade600,
             ),
           ),
-          Expanded(
-            child: Text(
-              value,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: Colors.black87,
-              ),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: Colors.black87,
             ),
           ),
         ],
